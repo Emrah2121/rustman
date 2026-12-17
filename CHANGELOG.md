@@ -6,6 +6,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-17
+
 ### Added
 - Environments: named sets of variables used as `{{name}}` in the URL, headers, authorization and
   body, with an editor, an active-environment menu and built-in values (`$guid`, `$timestamp`,
