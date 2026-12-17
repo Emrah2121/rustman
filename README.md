@@ -37,18 +37,19 @@ _Screenshots will be added once the first usable release is available._
 | Desktop shell, resizable layout, request tabs | ✅ Available |
 | Dark and light themes | ✅ Available |
 | HTTP engine in Rust: GET, POST, PUT, PATCH, DELETE, HEAD, OPTIONS | ✅ Available |
-| Headers, query params (synced with the URL), JSON / text / urlencoded / form-data bodies | ✅ Available |
+| Headers, query params (synced with the URL), JSON / text / urlencoded / form-data / binary bodies | ✅ Available |
 | Authorization: Basic, Bearer token, API key (header or query) | ✅ Available |
 | Response viewer: status, time, size, pretty/raw JSON, HTML/XML highlighting, search, headers, cookies, copy | ✅ Available |
 | Timeouts, redirects, TLS verification (rustls + OS certificate store), request cancellation | ✅ Available |
-| File uploads, saving responses to a file | 🚧 Planned |
+| File uploads (form-data files, binary bodies; streamed from disk), saving responses to a file | ✅ Available |
 | Collections, nested folders, saved requests, rename / duplicate / delete, drag and drop | ✅ Available |
 | Request history (secrets removed), reopen, delete, clear, can be turned off | ✅ Available |
 | Settings: theme, request timeout, redirects, history | ✅ Available |
 | In-app updates from signed GitHub releases (Update button) | ✅ Available |
-| Environments and `{{variables}}` | 🚧 Planned |
-| Form-data and file uploads | 🚧 Planned |
-| Postman Collection v2.1 import, cURL import/export | 🚧 Planned |
+| Environments and `{{variables}}`, dynamic values (`{{$guid}}`, `{{$timestamp}}`, …) | ✅ Available |
+| Secrets (auth passwords, tokens, secret variables) kept in the OS credential store | ✅ Available |
+| cURL import (Import button or paste into the URL bar) and export | ✅ Available |
+| Postman Collection v2.1 import | 🚧 Planned |
 
 ## Technology
 
@@ -118,6 +119,20 @@ data directory:
 | macOS | `~/Library/Application Support/dev.rustman.app` |
 | Linux | `~/.local/share/dev.rustman.app` |
 
+Secrets are not written to the database. Auth passwords, bearer tokens, API key values and
+environment variables marked **secret** are stored in the operating system's credential store
+(Windows Credential Manager, macOS Keychain, Secret Service on Linux) under the service name
+`dev.rustman.app`. Requests saved by Rustman 0.3 or earlier are moved there automatically.
+
+## Environments
+
+Create an environment in the **Environments** sidebar section, add variables, and select it in
+the environment menu above the request. Write `{{name}}` in the URL, headers, authorization or
+body; the value is filled in when the request is sent. Values are inserted as they are and are
+not expanded again. Built-in values: `{{$guid}}`, `{{$timestamp}}` (Unix seconds),
+`{{$isoTimestamp}}` and `{{$randomInt}}` (0–1000). History keeps requests with `{{name}}`
+unresolved, so secret values never end up in it.
+
 ## Updates
 
 Installed copies of Rustman check the [latest release](https://github.com/Emrah2121/rustman/releases/latest)
@@ -135,9 +150,9 @@ The release workflow needs the `TAURI_SIGNING_PRIVATE_KEY` repository secret.
 1. **Foundation** — desktop shell, layout, themes, CI ✅
 2. **HTTP engine** — methods, headers, query params, JSON bodies, response viewer, timing and size ✅
 3. **Persistence** — SQLite with migrations, collections, saved requests, history ✅
-4. **Advanced** — authorization, environments, form-data, file uploads, cookies, cURL import/export,
-   Postman v2.1 import
-5. **Polish** — keyboard shortcuts, command palette, performance work, benchmarks
+4. **Advanced** — authorization, environments, form-data, file uploads, cURL import/export,
+   secrets in the OS credential store ✅
+5. **Polish** — keyboard shortcuts, command palette, Postman v2.1 import, performance work, benchmarks
 6. **Release** — signed installers for Windows, Linux and macOS via GitHub Releases
 
 ## Contributing

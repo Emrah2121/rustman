@@ -6,6 +6,20 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- Environments: named sets of variables used as `{{name}}` in the URL, headers, authorization and
+  body, with an editor, an active-environment menu and built-in values (`$guid`, `$timestamp`,
+  `$isoTimestamp`, `$randomInt`). Undefined variables are reported by name before sending.
+- File uploads: form-data fields can be files, and a new binary body mode sends a file as the
+  body. Files are streamed from disk.
+- Save a response body to a file.
+- cURL import (Import button, or paste a command into the URL bar) and "Code" view to copy a
+  request as cURL.
+
+### Security
+- Auth passwords, tokens, API key values and secret environment variables are stored in the OS
+  credential store instead of the database. Secrets saved by earlier versions are migrated.
+
 ## [0.3.1] - 2026-12-17
 
 ### Added
