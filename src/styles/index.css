@@ -25,6 +25,15 @@
   --m-patch: #b48ef7;
   --m-delete: #f26d6d;
   --m-other: #9aa3b0;
+
+  --syn-key: #8fb8ff;
+  --syn-string: #9fd08a;
+  --syn-number: #f0a868;
+  --syn-bool: #d39cf0;
+  --syn-null: #d39cf0;
+  --syn-punct: #8c94a1;
+  --syn-tag: #f08a7a;
+  --syn-attr: #e8c170;
 }
 
 [data-theme="light"] {
@@ -50,6 +59,15 @@
   --m-patch: #7a4fd0;
   --m-delete: #cf3434;
   --m-other: #66707e;
+
+  --syn-key: #1d5fb8;
+  --syn-string: #2f7d32;
+  --syn-number: #b05a00;
+  --syn-bool: #8a3fc2;
+  --syn-null: #8a3fc2;
+  --syn-punct: #6a7280;
+  --syn-tag: #b8382b;
+  --syn-attr: #8a6100;
 }
 
 @theme inline {
@@ -97,8 +115,29 @@
     color: inherit;
   }
   input,
-  textarea {
+  textarea,
+  .cm-editor,
+  .select-text {
     user-select: text;
+  }
+  /* Tailwind v4 no longer gives buttons a pointer cursor; restore it for
+     everything clickable. */
+  a[href],
+  button:not(:disabled),
+  select:not(:disabled),
+  summary,
+  label:has(> input[type="radio"]),
+  label:has(> input[type="checkbox"]),
+  input[type="radio"],
+  input[type="checkbox"],
+  [role="button"],
+  [role="tab"],
+  [role="radio"] {
+    cursor: pointer;
+  }
+  button:disabled,
+  select:disabled {
+    cursor: not-allowed;
   }
   :focus-visible {
     outline: 1px solid var(--focus);

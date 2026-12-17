@@ -24,6 +24,8 @@ export default defineConfig({
     minify: !process.env.TAURI_ENV_DEBUG,
     sourcemap: !!process.env.TAURI_ENV_DEBUG,
     reportCompressedSize: false,
+    // The lazily loaded code viewer (CodeMirror + language grammars) is ~510 kB.
+    chunkSizeWarningLimit: 600,
   },
   test: {
     environment: "jsdom",

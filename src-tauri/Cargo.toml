@@ -6,7 +6,7 @@ authors = ["Emrah2121"]
 license = "MIT"
 repository = "https://github.com/Emrah2121/rustman"
 edition = "2021"
-rust-version = "1.80"
+rust-version = "1.85"
 
 [lib]
 # The `_lib` suffix avoids a name clash with the binary on Windows.
@@ -21,6 +21,17 @@ tauri = { version = "2", features = [] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
+tokio = { version = "1", features = ["macros", "sync", "time"] }
+url = "2"
+# rustls (no OpenSSL) with the OS certificate store; certificate validation stays on.
+reqwest = { version = "0.13", default-features = false, features = [
+  "rustls",
+  "http2",
+  "gzip",
+  "brotli",
+  "deflate",
+  "multipart",
+] }
 
 [profile.dev]
 # Faster incremental builds; dependencies are optimised for a snappier dev app.
@@ -37,3 +48,4 @@ strip = true
 
 [dev-dependencies]
 tauri = { version = "2", features = ["test"] }
+tokio = { version = "1", features = ["macros", "net", "io-util", "rt-multi-thread", "time"] }

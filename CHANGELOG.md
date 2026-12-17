@@ -7,6 +7,20 @@ and the project uses [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- HTTP engine in Rust (reqwest + rustls with the OS certificate store): all common methods, headers,
+  query parameters, JSON / text / x-www-form-urlencoded / multipart bodies, Basic / Bearer / API key
+  authorization, timeouts, redirects and cancellation. Request URLs are stripped from error messages.
+- Response viewer: status, time, size, pretty and raw bodies with JSON / HTML / XML highlighting,
+  folding and search (CodeMirror 6, loaded on demand), headers, cookies, copy, binary detection.
+- Query parameters stay in sync between the URL bar and the Params table.
+- `Enter` in the URL bar and `Ctrl+Enter` send the request.
+- New Rustman logo and application icons.
+- Integration tests against a local mock HTTP server.
+
+### Fixed
+- Typing into the blank row of a key/value table created a new row for every character.
+
+### Phase 1
 - Project foundation: Tauri 2 desktop shell with a Rust core and a React + TypeScript frontend.
 - Application layout: top bar, sidebar with Collections / History / Environments / APIs sections,
   request tabs, request editor (method, URL, params, authorization, headers, body) and response panel.
@@ -17,4 +31,4 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - Structured error type shared between Rust and the frontend.
 - CI for formatting, Clippy, Rust tests, frontend type-checking, tests and build on Windows, Linux and macOS.
 
-Sending requests, persistence, environments and import/export are not implemented yet.
+Persistence, environments and import/export are not implemented yet.

@@ -15,6 +15,21 @@ pub enum AppError {
     #[error("not found: {0}")]
     NotFound(String),
 
+    #[error("{0}")]
+    Timeout(String),
+
+    #[error("Could not connect: {0}")]
+    Connection(String),
+
+    #[error("TLS error: {0}")]
+    Tls(String),
+
+    #[error("{0}")]
+    Http(String),
+
+    #[error("The request was cancelled.")]
+    Cancelled,
+
     #[error("I/O error: {0}")]
     Io(#[from] std::io::Error),
 
@@ -28,6 +43,11 @@ impl AppError {
         match self {
             AppError::InvalidInput(_) => "invalid_input",
             AppError::NotFound(_) => "not_found",
+            AppError::Timeout(_) => "timeout",
+            AppError::Connection(_) => "connection",
+            AppError::Tls(_) => "tls",
+            AppError::Http(_) => "http",
+            AppError::Cancelled => "cancelled",
             AppError::Io(_) => "io",
             AppError::Tauri(_) => "internal",
         }
@@ -54,6 +74,9 @@ mod tests {
         let json = serde_json::to_value(&err).unwrap();
         assert_eq!(json["kind"], "invalid_input");
         assert_eq!(json["message"], "invalid input: URL is empty");
+
+        let json = serde_json::to_value(AppError::Cancelled).unwrap();
+        assert_eq!(json["kind"], "cancelled");
     }
 
     #[test]

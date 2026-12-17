@@ -21,3 +21,12 @@ describe("MethodSelect", () => {
     expect(onChange).toHaveBeenCalledWith("PATCH");
   });
 });
+
+describe("MethodSelect options", () => {
+  it("colours each option by its method", () => {
+    render(<MethodSelect value="GET" onChange={() => {}} />);
+    for (const option of screen.getAllByRole("option")) {
+      expect(option.className).toContain(`method-${option.textContent}`);
+    }
+  });
+});

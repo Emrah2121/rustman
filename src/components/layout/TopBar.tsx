@@ -2,7 +2,7 @@ import { ChevronDown, HardDrive, Moon, Settings, Sun } from "lucide-react";
 import { useTheme } from "../../stores/theme";
 import { useLayout } from "../../stores/layout";
 import { IconButton } from "../ui/IconButton";
-import { Logo } from "./Logo";
+import { Logo, Wordmark } from "./Logo";
 
 export function TopBar() {
   const theme = useTheme((s) => s.theme);
@@ -13,7 +13,7 @@ export function TopBar() {
     <header className="flex h-10 shrink-0 items-center gap-3 border-b border-line bg-surface px-3">
       <div className="flex items-center gap-2">
         <Logo />
-        <span className="text-[13px] font-semibold tracking-tight">Rustman</span>
+        <Wordmark />
       </div>
 
       <div className="h-4 w-px bg-line" />

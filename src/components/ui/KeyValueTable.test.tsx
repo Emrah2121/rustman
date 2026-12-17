@@ -31,3 +31,26 @@ describe("KeyValueTable", () => {
     expect(onChange).toHaveBeenLastCalledWith([]);
   });
 });
+
+describe("KeyValueTable typing", () => {
+  it("keeps typing in the same row instead of creating a row per letter", async () => {
+    const { useState } = await import("react");
+    let latest: KeyValue[] = [];
+    function Harness() {
+      const [rows, setRows] = useState<KeyValue[]>([]);
+      latest = rows;
+      return <KeyValueTable rows={rows} onChange={setRows} />;
+    }
+    render(<Harness />);
+    const input = screen.getAllByPlaceholderText("Key")[0] as HTMLInputElement;
+    input.focus();
+    fireEvent.change(input, { target: { value: "p" } });
+    // The same element is now the real row and still focused.
+    expect(document.activeElement).toBe(input);
+    fireEvent.change(input, { target: { value: "pa" } });
+    fireEvent.change(input, { target: { value: "page" } });
+    expect(latest.map((r) => r.key)).toEqual(["page"]);
+    // A fresh blank row is shown below.
+    expect(screen.getAllByPlaceholderText("Key")).toHaveLength(2);
+  });
+});

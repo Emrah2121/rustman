@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="public/rustman.svg" width="88" alt="Rustman logo" />
+  <img src="brand/rustman-icon-1024.png" width="120" alt="Rustman logo" />
 </p>
 
 <h1 align="center">Rustman</h1>
@@ -13,8 +13,8 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License" /></a>
 </p>
 
-> **Status: early development.** The application shell is in place; sending requests, collections,
-> history and environments are being built now. See the [roadmap](#roadmap).
+> **Status: early development.** Requests can be sent and inspected; collections, history and
+> environments are being built now. See the [roadmap](#roadmap).
 
 ## Why Rustman?
 
@@ -36,8 +36,12 @@ _Screenshots will be added once the first usable release is available._
 | --- | --- |
 | Desktop shell, resizable layout, request tabs | ✅ Available |
 | Dark and light themes | ✅ Available |
-| HTTP engine (all common methods, headers, query params, bodies, timing, size) | 🚧 Next |
-| Authorization (Basic, Bearer, API key) | 🚧 Planned |
+| HTTP engine in Rust: GET, POST, PUT, PATCH, DELETE, HEAD, OPTIONS | ✅ Available |
+| Headers, query params (synced with the URL), JSON / text / urlencoded / form-data bodies | ✅ Available |
+| Authorization: Basic, Bearer token, API key (header or query) | ✅ Available |
+| Response viewer: status, time, size, pretty/raw JSON, HTML/XML highlighting, search, headers, cookies, copy | ✅ Available |
+| Timeouts, redirects, TLS verification (rustls + OS certificate store), request cancellation | ✅ Available |
+| File uploads, saving responses to a file | 🚧 Planned |
 | Collections, folders and saved requests (SQLite) | 🚧 Planned |
 | Request history | 🚧 Planned |
 | Environments and `{{variables}}` | 🚧 Planned |
@@ -46,9 +50,9 @@ _Screenshots will be added once the first usable release is available._
 
 ## Technology
 
-- **Core:** Rust, [Tauri 2](https://v2.tauri.app/), Tokio
-- **UI:** React, TypeScript, Vite, Tailwind CSS, Zustand, Lucide icons
-- **Planned:** Reqwest with Rustls, SQLx with SQLite, CodeMirror 6
+- **Core:** Rust, [Tauri 2](https://v2.tauri.app/), Tokio, Reqwest with Rustls
+- **UI:** React, TypeScript, Vite, Tailwind CSS, Zustand, CodeMirror 6, Lucide icons
+- **Planned:** SQLx with SQLite
 
 ```
 React UI ──invoke()──▶ Tauri IPC ──▶ Rust commands ──▶ HTTP engine / SQLite / filesystem
@@ -114,7 +118,7 @@ Rustman stores its local data in the operating system's application data directo
 ## Roadmap
 
 1. **Foundation** — desktop shell, layout, themes, CI ✅
-2. **HTTP engine** — methods, headers, query params, JSON bodies, response viewer, timing and size
+2. **HTTP engine** — methods, headers, query params, JSON bodies, response viewer, timing and size ✅
 3. **Persistence** — SQLite with migrations, collections, saved requests, history
 4. **Advanced** — authorization, environments, form-data, file uploads, cookies, cURL import/export,
    Postman v2.1 import

@@ -1,7 +1,7 @@
-import { memo, useCallback } from "react";
+import { memo, useCallback, useState } from "react";
 import { Trash2 } from "lucide-react";
 import type { KeyValue } from "../../types/request";
-import { emptyKeyValue } from "../../lib/request";
+import { newId } from "../../lib/id";
 
 interface Props {
   rows: KeyValue[];
@@ -15,15 +15,21 @@ interface Props {
  * it appends a real row, so users never need an "add" button.
  */
 export function KeyValueTable({ rows, onChange, keyPlaceholder = "Key", valuePlaceholder = "Value" }: Props) {
+  // The blank row is keyed with the id its real row will get. When the user
+  // types into it, the new row takes over the same DOM element, so focus and
+  // the caret stay put and a fresh blank row appears below.
+  const [ghostId, setGhostId] = useState(newId);
+
   const updateRow = useCallback(
     (id: string, patch: Partial<KeyValue>) => {
-      if (id === GHOST_ID) {
-        onChange([...rows, { ...emptyKeyValue(), ...patch }]);
+      if (id === ghostId) {
+        onChange([...rows, { id: ghostId, key: "", value: "", enabled: true, ...patch }]);
+        setGhostId(newId());
       } else {
         onChange(rows.map((r) => (r.id === id ? { ...r, ...patch } : r)));
       }
     },
-    [rows, onChange],
+    [rows, onChange, ghostId],
   );
 
   const removeRow = useCallback((id: string) => onChange(rows.filter((r) => r.id !== id)), [rows, onChange]);
@@ -45,24 +51,21 @@ export function KeyValueTable({ rows, onChange, keyPlaceholder = "Key", valuePla
         </tr>
       </thead>
       <tbody>
-        {rows.map((row) => (
-          <Row key={row.id} row={row} onUpdate={updateRow} onRemove={removeRow} keyPlaceholder={keyPlaceholder} valuePlaceholder={valuePlaceholder} />
+        {[...rows, { id: ghostId, key: "", value: "", enabled: true }].map((row) => (
+          <Row
+            key={row.id}
+            row={row}
+            ghost={row.id === ghostId}
+            onUpdate={updateRow}
+            onRemove={removeRow}
+            keyPlaceholder={keyPlaceholder}
+            valuePlaceholder={valuePlaceholder}
+          />
         ))}
-        <Row
-          row={GHOST_ROW}
-          ghost
-          onUpdate={updateRow}
-          onRemove={removeRow}
-          keyPlaceholder={keyPlaceholder}
-          valuePlaceholder={valuePlaceholder}
-        />
       </tbody>
     </table>
   );
 }
-
-const GHOST_ID = "__ghost__";
-const GHOST_ROW: KeyValue = { id: GHOST_ID, key: "", value: "", enabled: true };
 
 interface RowProps {
   row: KeyValue;

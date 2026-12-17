@@ -5,13 +5,19 @@
 
 pub mod commands;
 pub mod error;
+pub mod http;
 
 pub use error::{AppError, AppResult};
 
 /// Builds and runs the Tauri application.
 pub fn run() {
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![commands::app::app_info])
+        .manage(commands::http::HttpState::default())
+        .invoke_handler(tauri::generate_handler![
+            commands::app::app_info,
+            commands::http::send_request,
+            commands::http::cancel_request,
+        ])
         .run(tauri::generate_context!())
         .expect("error while running Rustman");
 }

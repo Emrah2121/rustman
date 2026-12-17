@@ -1,4 +1,5 @@
 import { useTabs } from "../stores/tabs";
+import { closeRequestTab, sendTab } from "./send";
 
 /** Focuses and selects the URL input of the active request. */
 export function focusUrlInput() {
@@ -17,11 +18,13 @@ export function handleShortcut(e: KeyboardEvent): boolean {
   const key = e.key.toLowerCase();
   const tabs = useTabs.getState();
 
-  if (!e.shiftKey && (key === "t" || key === "n")) {
+  if (!e.shiftKey && key === "enter") {
+    void sendTab(tabs.activeId);
+  } else if (!e.shiftKey && (key === "t" || key === "n")) {
     tabs.newTab();
     requestAnimationFrame(focusUrlInput);
   } else if (!e.shiftKey && key === "w") {
-    tabs.closeTab(tabs.activeId);
+    closeRequestTab(tabs.activeId);
   } else if (!e.shiftKey && key === "l") {
     focusUrlInput();
   } else if (!e.shiftKey && (key === "s" || key === "p" || key === "r")) {

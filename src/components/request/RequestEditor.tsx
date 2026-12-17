@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useActiveRequest, useTabs } from "../../stores/tabs";
 import { activeCount } from "../../lib/request";
+import { buildUrl } from "../../lib/urlParams";
 import { Tabs } from "../ui/Tabs";
 import { KeyValueTable } from "../ui/KeyValueTable";
 import { UrlBar } from "./UrlBar";
@@ -31,7 +32,11 @@ export function RequestEditor() {
       <div className="min-h-0 flex-1 overflow-auto">
         {section === "params" && (
           <div className="p-3">
-            <KeyValueTable rows={request.params} onChange={(params) => update(request.id, { params })} keyPlaceholder="Parameter" />
+            <KeyValueTable
+              rows={request.params}
+              onChange={(params) => update(request.id, { params, url: buildUrl(request.url, params) })}
+              keyPlaceholder="Parameter"
+            />
           </div>
         )}
         {section === "auth" && <AuthPanel auth={request.auth} onChange={(auth) => update(request.id, { auth })} />}

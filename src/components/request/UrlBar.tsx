@@ -1,6 +1,9 @@
-import { Save, Send } from "lucide-react";
+import { Save } from "lucide-react";
 import type { RequestDraft } from "../../types/request";
 import { useTabs } from "../../stores/tabs";
+import { useResponses } from "../../stores/responses";
+import { cancelTab, sendTab } from "../../lib/send";
+import { paramsFromUrl } from "../../lib/urlParams";
 import { Button } from "../ui/Button";
 import { MethodSelect } from "./MethodSelect";
 
@@ -8,6 +11,7 @@ export const URL_INPUT_ID = "request-url";
 
 export function UrlBar({ request }: { request: RequestDraft }) {
   const update = useTabs((s) => s.update);
+  const loading = useResponses((s) => s.byTab[request.id]?.status === "loading");
 
   return (
     <div className="flex shrink-0 items-center gap-2 px-3 py-2">
@@ -17,18 +21,35 @@ export function UrlBar({ request }: { request: RequestDraft }) {
           id={URL_INPUT_ID}
           type="text"
           value={request.url}
-          onChange={(e) => update(request.id, { url: e.target.value })}
-          placeholder="Enter a URL, e.g. https://api.example.com/users or {{BASE_URL}}/users"
+          onChange={(e) =>
+            update(request.id, { url: e.target.value, params: paramsFromUrl(e.target.value, request.params) })
+          }
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.ctrlKey && !e.metaKey) {
+              e.preventDefault();
+              void sendTab(request.id);
+            }
+          }}
+          placeholder="Enter a URL, e.g. https://api.example.com/users"
           spellCheck={false}
           autoComplete="off"
           className="min-w-0 flex-1 bg-transparent px-3 font-mono text-[12.5px] outline-none placeholder:font-sans placeholder:text-faint"
         />
       </div>
-      {/* The HTTP engine is implemented in the next development phase. */}
-      <Button variant="primary" disabled className="h-8 px-4" title="Sending requests is not available in this build yet">
-        <Send size={14} />
-        Send
-      </Button>
+      {loading ? (
+        <Button className="h-8 w-[84px] justify-center" onClick={() => cancelTab(request.id)} title="Cancel the request">
+          Cancel
+        </Button>
+      ) : (
+        <Button
+          variant="primary"
+          className="h-8 w-[84px] justify-center"
+          onClick={() => void sendTab(request.id)}
+          title="Send (Ctrl+Enter)"
+        >
+          Send
+        </Button>
+      )}
       <Button disabled className="h-8" title="Saving requests is not available in this build yet">
         <Save size={14} />
         Save

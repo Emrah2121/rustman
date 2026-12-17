@@ -3,6 +3,7 @@
  * `invoke`, so the frontend/backend contract lives in one place.
  */
 import { invoke } from "@tauri-apps/api/core";
+import type { HttpRequestSpec, HttpResponseData } from "../types/response";
 
 export interface AppInfo {
   name: string;
@@ -23,12 +24,22 @@ export function isTauri(): boolean {
   return typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 }
 
+export function toIpcError(err: unknown): IpcError {
+  if (err && typeof err === "object" && "kind" in err && "message" in err) {
+    return { kind: String((err as IpcError).kind), message: String((err as IpcError).message) };
+  }
+  if (typeof err === "string") return { kind: "internal", message: err };
+  if (err instanceof Error) return { kind: "internal", message: err.message };
+  return { kind: "internal", message: "Unknown error" };
+}
+
 export function errorMessage(err: unknown): string {
-  if (typeof err === "string") return err;
-  if (err && typeof err === "object" && "message" in err) return String((err as IpcError).message);
-  return "Unknown error";
+  return toIpcError(err).message;
 }
 
 export const ipc = {
   appInfo: () => invoke<AppInfo>("app_info"),
+  sendRequest: (requestId: string, request: HttpRequestSpec) =>
+    invoke<HttpResponseData>("send_request", { requestId, request }),
+  cancelRequest: (requestId: string) => invoke<boolean>("cancel_request", { requestId }),
 };

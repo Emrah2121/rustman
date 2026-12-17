@@ -3,6 +3,7 @@ import { Plus, X } from "lucide-react";
 import { useShallow } from "zustand/react/shallow";
 import { useTabs } from "../../stores/tabs";
 import { tabLabel } from "../../lib/request";
+import { closeRequestTab } from "../../lib/send";
 import type { HttpMethod } from "../../types/request";
 
 /** Horizontal list of open request tabs. Re-renders only when labels change. */
@@ -46,7 +47,7 @@ const Tab = memo(function Tab({
   active: boolean;
 }) {
   const setActive = useTabs((s) => s.setActive);
-  const closeTab = useTabs((s) => s.closeTab);
+  const closeTab = closeRequestTab;
 
   return (
     <div
