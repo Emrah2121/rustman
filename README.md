@@ -42,7 +42,8 @@ _Screenshots will be added once the first usable release is available._
 | Response viewer: status, time, size, pretty/raw JSON, HTML/XML highlighting, search, headers, cookies, copy | ✅ Available |
 | Timeouts, redirects, TLS verification (rustls + OS certificate store), request cancellation | ✅ Available |
 | File uploads (form-data files, binary bodies; streamed from disk), saving responses to a file | ✅ Available |
-| Collections, nested folders, saved requests, rename / duplicate / delete, drag and drop | ✅ Available |
+| Collections, nested folders, saved requests, rename / duplicate / delete, drag and drop to move and reorder | ✅ Available |
+| Auto-save (optional) or manual save with Ctrl+S | ✅ Available |
 | Request history (secrets removed), reopen, delete, clear, can be turned off | ✅ Available |
 | Settings: theme, request timeout, redirects, history | ✅ Available |
 | In-app updates from signed GitHub releases (Update button) | ✅ Available |

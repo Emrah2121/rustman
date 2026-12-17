@@ -129,13 +129,13 @@ pub async fn list_tree(pool: &SqlitePool) -> AppResult<Vec<CollectionTree>> {
     .fetch_all(pool)
     .await?;
     let folders: Vec<Folder> = sqlx::query_as(
-        "SELECT id, collection_id, parent_id, name FROM folders ORDER BY name COLLATE NOCASE, created_at",
+        "SELECT id, collection_id, parent_id, name FROM folders ORDER BY created_at, id",
     )
     .fetch_all(pool)
     .await?;
     let requests: Vec<RequestSummary> = sqlx::query_as(
         "SELECT id, collection_id, folder_id, name, method, url FROM requests
-         ORDER BY name COLLATE NOCASE, created_at",
+         ORDER BY sort_order, created_at, id",
     )
     .fetch_all(pool)
     .await?;
@@ -334,9 +334,11 @@ pub async fn save_request(pool: &SqlitePool, input: SaveRequestInput) -> AppResu
                 ensure_folder_in(pool, &input.collection_id, folder).await?;
             }
             let id = new_id();
+            // New requests go to the end of their folder.
             sqlx::query(
-                "INSERT INTO requests (id, collection_id, folder_id, name, method, url, data, created_at, updated_at)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                "INSERT INTO requests (id, collection_id, folder_id, name, method, url, data, created_at, updated_at, sort_order)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?,
+                   (SELECT COALESCE(MAX(sort_order) + 1, 0) FROM requests WHERE collection_id = ? AND folder_id IS ?))",
             )
             .bind(&id)
             .bind(&input.collection_id)
@@ -347,6 +349,8 @@ pub async fn save_request(pool: &SqlitePool, input: SaveRequestInput) -> AppResu
             .bind(&data)
             .bind(now)
             .bind(now)
+            .bind(&input.collection_id)
+            .bind(&input.folder_id)
             .execute(pool)
             .await?;
             id
@@ -388,18 +392,22 @@ pub async fn duplicate_request(pool: &SqlitePool, id: &str) -> AppResult<SavedRe
     .await
 }
 
-/// Moves a request into another folder or collection (`folder_id = None`
-/// places it at the collection's top level).
+/// Moves a request into a folder or collection (`folder_id = None` places it
+/// at the collection's top level), before the sibling `before_id`, or at the
+/// end when `before_id` is `None`. Siblings are renumbered so the order stays
+/// dense.
 pub async fn move_request(
     pool: &SqlitePool,
     id: &str,
     collection_id: &str,
     folder_id: Option<&str>,
+    before_id: Option<&str>,
 ) -> AppResult<()> {
     ensure_collection(pool, collection_id).await?;
     if let Some(folder) = folder_id {
         ensure_folder_in(pool, collection_id, folder).await?;
     }
+    let mut tx = pool.begin().await?;
     let r = sqlx::query(
         "UPDATE requests SET collection_id = ?, folder_id = ?, updated_at = ? WHERE id = ?",
     )
@@ -407,9 +415,33 @@ pub async fn move_request(
     .bind(folder_id)
     .bind(now_ms())
     .bind(id)
-    .execute(pool)
+    .execute(&mut *tx)
     .await?;
-    expect_changed(r, "The request")
+    expect_changed(r, "The request")?;
+
+    let siblings: Vec<(String,)> = sqlx::query_as(
+        "SELECT id FROM requests WHERE collection_id = ? AND folder_id IS ? AND id != ?
+         ORDER BY sort_order, created_at, id",
+    )
+    .bind(collection_id)
+    .bind(folder_id)
+    .bind(id)
+    .fetch_all(&mut *tx)
+    .await?;
+    let mut order: Vec<String> = siblings.into_iter().map(|(s,)| s).collect();
+    let at = before_id
+        .and_then(|b| order.iter().position(|s| s == b))
+        .unwrap_or(order.len());
+    order.insert(at, id.to_string());
+    for (i, rid) in order.iter().enumerate() {
+        sqlx::query("UPDATE requests SET sort_order = ? WHERE id = ?")
+            .bind(i as i64)
+            .bind(rid)
+            .execute(&mut *tx)
+            .await?;
+    }
+    tx.commit().await?;
+    Ok(())
 }
 
 pub async fn delete_request(pool: &SqlitePool, id: &str) -> AppResult<()> {

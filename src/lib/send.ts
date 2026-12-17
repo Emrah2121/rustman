@@ -7,6 +7,7 @@ import { confirmDialog } from "../stores/dialogs";
 import { toSpec } from "./spec";
 import { useSettings } from "../stores/settings";
 import { useHistory } from "../stores/history";
+import { saveTab } from "./collectionActions";
 
 /** Sends the request of a tab through the Rust engine and stores the result. */
 export async function sendTab(tabId: string): Promise<void> {
@@ -57,7 +58,16 @@ export function disposeTab(tabId: string): void {
 export async function closeRequestTab(tabId: string): Promise<void> {
   const tab = useTabs.getState().tabs.find((t) => t.id === tabId);
   if (!tab) return;
-  if (isDirty(tab) && (tab.savedId !== null || tab.url.trim() !== "")) {
+  // With auto-save on, a saved request is saved instead of asking.
+  if (isDirty(tab) && tab.savedId && useSettings.getState().settings.autoSave) {
+    if (await saveTab(tabId, { quiet: true })) {
+      disposeTab(tabId);
+      useTabs.getState().closeTab(tabId);
+      return;
+    }
+  }
+  const current = useTabs.getState().tabs.find((t) => t.id === tabId) ?? tab;
+  if (isDirty(current) && (current.savedId !== null || current.url.trim() !== "")) {
     const ok = await confirmDialog({
       title: "Discard unsaved changes?",
       message: `"${tabLabel(tab)}" has changes that have not been saved.`,

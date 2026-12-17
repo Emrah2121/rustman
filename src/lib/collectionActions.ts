@@ -7,6 +7,8 @@ import { createRequestDraft, draftContent, isDirty } from "./request";
 import { draftFromSaved, draftFromSpec, toSaveInput } from "./requestData";
 import { useTabs } from "../stores/tabs";
 import { useCollections } from "../stores/collections";
+import { useSaving } from "../stores/saving";
+import type { RequestDraft } from "../types/request";
 import { confirmDialog, promptDialog, saveDialog, showError } from "../stores/dialogs";
 import type { CollectionTree, Folder, RequestSummary } from "../types/collections";
 
@@ -32,16 +34,48 @@ async function reload() {
 
 // ------------------------------------------------------------------ save / open
 
-/** Ctrl+S: updates a saved request, or asks where to save a new one. */
-export async function saveTab(tabId: string): Promise<boolean> {
-  const tab = useTabs.getState().tabs.find((t) => t.id === tabId);
-  if (!tab) return false;
-  if (!tab.savedId) return saveDialog(tabId);
-  const saved = await run("Could not save the request", () => ipc.saveRequest(toSaveInput(tab, null)));
-  if (!saved) return false;
-  markSaved(tabId, saved.id, saved.name);
-  await reload();
-  return true;
+/** Saves running per tab, so two saves of the same tab never overlap. */
+const inFlight = new Map<string, Promise<boolean>>();
+
+const findTab = (tabId: string) => useTabs.getState().tabs.find((t) => t.id === tabId);
+
+/**
+ * Ctrl+S / Save: updates a saved request, or asks where to save a new one.
+ * `quiet` (auto-save) never opens the location dialog and skips clean tabs.
+ */
+export async function saveTab(tabId: string, { quiet = false }: { quiet?: boolean } = {}): Promise<boolean> {
+  const first = findTab(tabId);
+  if (!first) return false;
+  if (!first.savedId) return quiet ? false : saveDialog(tabId);
+
+  // Let a running save finish, then save whatever changed since.
+  const running = inFlight.get(tabId);
+  if (running) await running;
+  const tab = findTab(tabId);
+  if (!tab?.savedId) return false;
+  if (quiet && !isDirty(tab)) return true;
+
+  const job = writeTab(tab);
+  inFlight.set(tabId, job);
+  try {
+    return await job;
+  } finally {
+    if (inFlight.get(tabId) === job) inFlight.delete(tabId);
+  }
+}
+
+async function writeTab(snapshot: RequestDraft): Promise<boolean> {
+  const saving = useSaving.getState();
+  saving.start(snapshot.id);
+  try {
+    const saved = await run("Could not save the request", () => ipc.saveRequest(toSaveInput(snapshot, null)));
+    if (!saved) return false;
+    markSaved(snapshot, saved.id, saved.name);
+    await reload();
+    return true;
+  } finally {
+    useSaving.getState().finish(snapshot.id);
+  }
 }
 
 /** Saves a tab as a new request at the given location. */
@@ -49,21 +83,23 @@ export async function saveTabAs(
   tabId: string,
   location: { collectionId: string; folderId: string | null; name: string },
 ): Promise<boolean> {
-  const tab = useTabs.getState().tabs.find((t) => t.id === tabId);
+  const tab = findTab(tabId);
   if (!tab) return false;
   const saved = await ipc.saveRequest(toSaveInput(tab, location));
-  markSaved(tabId, saved.id, saved.name);
+  markSaved(tab, saved.id, saved.name);
   useCollections.getState().expand(location.collectionId, ...(location.folderId ? [location.folderId] : []));
   await reload();
   return true;
 }
 
-function markSaved(tabId: string, savedId: string, name: string) {
-  const { tabs, update } = useTabs.getState();
-  const tab = tabs.find((t) => t.id === tabId);
-  if (!tab) return;
-  const next = { ...tab, savedId, name };
-  update(tabId, { savedId, name, baseline: draftContent(next) });
+/**
+ * Records that `snapshot` (the content that was sent) is now saved. Edits made
+ * while the save was running stay unsaved, because the baseline is taken from
+ * the snapshot, not from the current tab.
+ */
+function markSaved(snapshot: RequestDraft, savedId: string, name: string) {
+  if (!findTab(snapshot.id)) return;
+  useTabs.getState().update(snapshot.id, { savedId, name, baseline: draftContent({ ...snapshot, name }) });
 }
 
 export async function openSavedRequest(id: string) {
@@ -190,8 +226,14 @@ export async function deleteRequest(r: RequestSummary) {
   await reload();
 }
 
-export async function moveRequest(requestId: string, collectionId: string, folderId: string | null) {
-  await run("Could not move the request", () => ipc.moveRequest(requestId, collectionId, folderId));
+export async function moveRequest(
+  requestId: string,
+  collectionId: string,
+  folderId: string | null,
+  beforeId: string | null = null,
+) {
+  if (requestId === beforeId) return;
+  await run("Could not move the request", () => ipc.moveRequest(requestId, collectionId, folderId, beforeId));
   useCollections.getState().expand(collectionId, ...(folderId ? [folderId] : []));
   await reload();
 }

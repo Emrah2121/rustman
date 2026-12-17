@@ -9,6 +9,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   timeoutMs: 30_000,
   followRedirects: true,
   activeEnvironmentId: null,
+  autoSave: false,
 };
 
 interface SettingsState {

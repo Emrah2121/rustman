@@ -104,7 +104,7 @@ async fn duplicate_move_and_delete_requests() {
     assert_eq!(copy.name, "Ping copy");
     assert_eq!(copy.data, req.data);
 
-    collections::move_request(&pool, &copy.id, &other.id, Some(&folder.id))
+    collections::move_request(&pool, &copy.id, &other.id, Some(&folder.id), None)
         .await
         .unwrap();
     let moved = collections::get_request(&pool, &copy.id).await.unwrap();
@@ -112,7 +112,7 @@ async fn duplicate_move_and_delete_requests() {
     assert_eq!(moved.folder_id.as_deref(), Some(folder.id.as_str()));
 
     // A folder from another collection is rejected.
-    let err = collections::move_request(&pool, &req.id, &col.id, Some(&folder.id))
+    let err = collections::move_request(&pool, &req.id, &col.id, Some(&folder.id), None)
         .await
         .unwrap_err();
     assert!(matches!(err, AppError::NotFound(_)), "{err:?}");
@@ -271,6 +271,7 @@ async fn settings_persist_and_validate() {
         timeout_ms: 5_000,
         follow_redirects: false,
         active_environment_id: Some("env-1".into()),
+        auto_save: true,
     };
     settings::save(&pool, &custom).await.unwrap();
     assert_eq!(settings::load(&pool).await.unwrap(), custom);
@@ -303,4 +304,89 @@ async fn file_database_survives_reopen() {
     assert_eq!(tree[0].collection.name, "Persisted");
     pool.close().await;
     let _ = std::fs::remove_dir_all(&dir);
+}
+
+fn names(tree: &collections::CollectionTree, folder: Option<&str>) -> Vec<String> {
+    tree.requests
+        .iter()
+        .filter(|r| r.folder_id.as_deref() == folder)
+        .map(|r| r.name.clone())
+        .collect()
+}
+
+#[tokio::test]
+async fn requests_keep_creation_order_and_can_be_reordered() {
+    let pool = open_in_memory().await.unwrap();
+    let col = collections::create_collection(&pool, "Order")
+        .await
+        .unwrap();
+    let mut ids = Vec::new();
+    for name in ["Zeta", "Alpha", "Mid"] {
+        let r = collections::save_request(&pool, input(&col.id, None, name))
+            .await
+            .unwrap();
+        ids.push(r.id);
+    }
+    let tree = &collections::list_tree(&pool).await.unwrap()[0];
+    // Creation order, not alphabetical.
+    assert_eq!(names(tree, None), ["Zeta", "Alpha", "Mid"]);
+
+    // Move "Mid" before "Zeta".
+    collections::move_request(&pool, &ids[2], &col.id, None, Some(&ids[0]))
+        .await
+        .unwrap();
+    let tree = &collections::list_tree(&pool).await.unwrap()[0];
+    assert_eq!(names(tree, None), ["Mid", "Zeta", "Alpha"]);
+
+    // Move "Mid" to the end.
+    collections::move_request(&pool, &ids[2], &col.id, None, None)
+        .await
+        .unwrap();
+    let tree = &collections::list_tree(&pool).await.unwrap()[0];
+    assert_eq!(names(tree, None), ["Zeta", "Alpha", "Mid"]);
+
+    // Saving (renaming) keeps the position; a new request goes last.
+    collections::rename_request(&pool, &ids[0], "AAA")
+        .await
+        .unwrap();
+    collections::save_request(&pool, input(&col.id, None, "New"))
+        .await
+        .unwrap();
+    let tree = &collections::list_tree(&pool).await.unwrap()[0];
+    assert_eq!(names(tree, None), ["AAA", "Alpha", "Mid", "New"]);
+
+    // Moving into a folder before a request there.
+    let folder = collections::create_folder(&pool, &col.id, None, "F")
+        .await
+        .unwrap();
+    let f1 = collections::save_request(&pool, input(&col.id, Some(&folder.id), "F1"))
+        .await
+        .unwrap();
+    collections::move_request(&pool, &ids[1], &col.id, Some(&folder.id), Some(&f1.id))
+        .await
+        .unwrap();
+    let tree = &collections::list_tree(&pool).await.unwrap()[0];
+    assert_eq!(names(tree, Some(&folder.id)), ["Alpha", "F1"]);
+    assert_eq!(names(tree, None), ["AAA", "Mid", "New"]);
+}
+
+#[tokio::test]
+async fn migration_orders_existing_requests_by_creation_time() {
+    let pool = open_in_memory().await.unwrap();
+    let col = collections::create_collection(&pool, "Old").await.unwrap();
+    for name in ["b", "a", "c"] {
+        collections::save_request(&pool, input(&col.id, None, name))
+            .await
+            .unwrap();
+    }
+    // Simulate a database from before the migration: no order, distinct times.
+    sqlx::query("UPDATE requests SET sort_order = 0, created_at = CASE name WHEN 'c' THEN 1 WHEN 'a' THEN 2 ELSE 3 END")
+        .execute(&pool)
+        .await
+        .unwrap();
+    let sql = include_str!("../migrations/0003_request_order.sql");
+    let update = &sql[sql.find("UPDATE").unwrap()..];
+    sqlx::raw_sql(update).execute(&pool).await.unwrap();
+    let tree = &collections::list_tree(&pool).await.unwrap()[0];
+    assert_eq!(names(tree, None), ["c", "a", "b"]);
 }

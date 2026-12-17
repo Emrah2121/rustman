@@ -14,6 +14,8 @@ pub struct AppSettings {
     pub follow_redirects: bool,
     /// Environment whose variables are applied to requests; `None` = no environment.
     pub active_environment_id: Option<String>,
+    /// Save changes to saved requests automatically (otherwise Ctrl+S / Save).
+    pub auto_save: bool,
 }
 
 impl Default for AppSettings {
@@ -24,6 +26,7 @@ impl Default for AppSettings {
             timeout_ms: crate::http::DEFAULT_TIMEOUT_MS,
             follow_redirects: true,
             active_environment_id: None,
+            auto_save: false,
         }
     }
 }

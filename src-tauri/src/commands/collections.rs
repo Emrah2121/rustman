@@ -129,8 +129,16 @@ pub async fn move_request(
     id: String,
     collection_id: String,
     folder_id: Option<String>,
+    before_id: Option<String>,
 ) -> AppResult<()> {
-    repo::move_request(&db.0, &id, &collection_id, folder_id.as_deref()).await
+    repo::move_request(
+        &db.0,
+        &id,
+        &collection_id,
+        folder_id.as_deref(),
+        before_id.as_deref(),
+    )
+    .await
 }
 
 #[tauri::command]

@@ -184,8 +184,15 @@ function Children({
       {folders.map((f) => (
         <FolderNode key={f.id} tree={tree} folder={f} depth={depth} forceOpen={forceOpen} />
       ))}
-      {requests.map((r) => (
-        <RequestNode key={r.id} request={r} depth={depth} />
+      {requests.map((r, i) => (
+        <RequestNode
+          key={r.id}
+          request={r}
+          depth={depth}
+          prevId={requests[i - 1]?.id ?? null}
+          nextId={requests[i + 1]?.id ?? null}
+          afterNextId={requests[i + 2]?.id ?? null}
+        />
       ))}
     </div>
   );
@@ -235,12 +242,30 @@ function FolderNode({
   );
 }
 
-const RequestNode = memo(function RequestNode({ request, depth }: { request: RequestSummary; depth: number }) {
+const RequestNode = memo(function RequestNode({
+  request,
+  depth,
+  prevId,
+  nextId,
+  afterNextId,
+}: {
+  request: RequestSummary;
+  depth: number;
+  prevId: string | null;
+  nextId: string | null;
+  afterNextId: string | null;
+}) {
   const active = useTabs((s) => s.tabs.find((t) => t.id === s.activeId)?.savedId === request.id);
+  // Where a dragged request would be inserted relative to this one.
+  const [insert, setInsert] = useState<"before" | "after" | null>(null);
+  const place = (beforeId: string | null) =>
+    void actions.moveRequest(request.id, request.collectionId, request.folderId, beforeId);
   const menu: MenuItem[] = [
     { label: "Open", onSelect: () => void actions.openSavedRequest(request.id) },
     { label: "Rename", onSelect: () => void actions.renameRequest(request) },
     { label: "Duplicate", onSelect: () => void actions.duplicateRequest(request) },
+    ...(prevId ? [{ label: "Move up", onSelect: () => place(prevId) }] : []),
+    ...(nextId ? [{ label: "Move down", onSelect: () => place(afterNextId) }] : []),
     { label: "Delete", danger: true, onSelect: () => void actions.deleteRequest(request) },
   ];
   return (
@@ -248,6 +273,27 @@ const RequestNode = memo(function RequestNode({ request, depth }: { request: Req
       <Row
         depth={depth}
         active={active}
+        insertLine={insert}
+        onDragOver={(e) => {
+          if (!e.dataTransfer.types.includes(DRAG_TYPE)) return;
+          e.preventDefault();
+          e.stopPropagation();
+          e.dataTransfer.dropEffect = "move";
+          const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+          setInsert(e.clientY < rect.top + rect.height / 2 ? "before" : "after");
+        }}
+        onDragLeave={() => setInsert(null)}
+        onDrop={(e) => {
+          const pos = insert;
+          setInsert(null);
+          const id = e.dataTransfer.getData(DRAG_TYPE);
+          if (!id) return;
+          e.preventDefault();
+          e.stopPropagation();
+          const beforeId = pos === "after" ? nextId : request.id;
+          if (id === request.id || id === beforeId) return;
+          void actions.moveRequest(id, request.collectionId, request.folderId, beforeId);
+        }}
         draggable
         onDragStart={(e) => {
           e.dataTransfer.setData(DRAG_TYPE, request.id);
@@ -276,6 +322,8 @@ interface RowProps {
   depth: number;
   active?: boolean;
   dropOver?: boolean;
+  /** Shows where a dragged item would be inserted. */
+  insertLine?: "before" | "after" | null;
   menu: MenuItem[];
   /** Shown as a "+" button on hover (add a request inside this item). */
   onAdd?: () => void;
@@ -290,7 +338,7 @@ interface RowProps {
   onDrop?: (e: DragEvent) => void;
 }
 
-function Row({ depth, active, dropOver, menu, onAdd, children, ...rest }: RowProps) {
+function Row({ depth, active, dropOver, insertLine, menu, onAdd, children, ...rest }: RowProps) {
   return (
     <div
       {...rest}
@@ -303,10 +351,17 @@ function Row({ depth, active, dropOver, menu, onAdd, children, ...rest }: RowPro
         }
       }}
       style={{ paddingLeft: 8 + depth * 16 }}
-      className={`group mx-2 flex h-8 items-center gap-1.5 rounded-md pr-1 text-[13.5px] select-none ${
+      className={`group relative mx-2 flex h-8 items-center gap-1.5 rounded-md pr-1 text-[13.5px] select-none ${
         active ? "bg-surface-3 text-fg" : "text-fg hover:bg-surface-2"
       } ${dropOver ? "bg-surface-2 outline outline-1 -outline-offset-1 outline-focus" : ""}`}
     >
+      {insertLine && (
+        <span
+          aria-hidden
+          className={`pointer-events-none absolute right-1 h-0.5 rounded bg-primary ${insertLine === "before" ? "-top-px" : "-bottom-px"}`}
+          style={{ left: 8 + depth * 16 }}
+        />
+      )}
       {children}
       <div className="ml-auto flex shrink-0 items-center opacity-0 group-hover:opacity-100 focus-within:opacity-100">
         {onAdd && (

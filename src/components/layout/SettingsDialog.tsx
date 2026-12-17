@@ -151,6 +151,18 @@ function RequestSettings() {
           Follow redirects automatically
         </label>
         <p className="text-[11.5px] text-faint">TLS certificates are always verified.</p>
+        <label className="flex items-center gap-2 pt-1">
+          <input
+            type="checkbox"
+            checked={settings.autoSave}
+            onChange={(e) => void update({ autoSave: e.target.checked }).catch((err: Error) => setError(err.message))}
+            className="accent-[var(--accent)]"
+          />
+          Auto-save changes to saved requests
+        </label>
+        <p className="text-[11.5px] text-faint">
+          When off, save with Ctrl+S or the Save button. New requests are always saved by choosing a collection.
+        </p>
         {error && <p className="text-[12px] text-danger">{error}</p>}
       </div>
     </section>

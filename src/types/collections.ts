@@ -72,6 +72,8 @@ export interface AppSettings {
   followRedirects: boolean;
   /** Environment whose variables are applied to requests. */
   activeEnvironmentId: string | null;
+  /** Save changes to saved requests automatically. */
+  autoSave: boolean;
 }
 
 export interface Variable {

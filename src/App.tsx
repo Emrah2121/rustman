@@ -9,6 +9,7 @@ import { UpdateDialog } from "./components/layout/UpdateDialog";
 import { useUpdater } from "./stores/updater";
 import { useLayout } from "./stores/layout";
 import { installShortcuts } from "./lib/shortcuts";
+import { installAutoSave } from "./lib/autoSave";
 import { TopBar } from "./components/layout/TopBar";
 import { StatusBar } from "./components/layout/StatusBar";
 import { Workspace } from "./components/layout/Workspace";
@@ -25,6 +26,7 @@ export default function App() {
   const setSidebarWidth = useLayout((s) => s.setSidebarWidth);
 
   useEffect(installShortcuts, []);
+  useEffect(installAutoSave, []);
   useEffect(() => {
     void useSettings.getState().load();
     void useCollections.getState().load();

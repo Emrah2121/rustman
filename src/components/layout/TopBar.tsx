@@ -15,8 +15,8 @@ export function TopBar() {
   const openSettings = useLayout((s) => s.setSettingsOpen);
 
   return (
-    <header className="grid h-12 shrink-0 grid-cols-[1fr_minmax(240px,400px)_1fr] items-center gap-4 border-b border-line bg-surface px-3">
-      <div className="flex min-w-0 items-center gap-3">
+    <header className="grid h-12 shrink-0 grid-cols-[minmax(0,1fr)_minmax(240px,400px)_minmax(0,1fr)] items-center gap-4 border-b border-line bg-surface px-3">
+      <div className="flex min-w-0 items-center gap-3 overflow-hidden">
         <div className="flex items-center gap-2">
           <Logo />
           <Wordmark />

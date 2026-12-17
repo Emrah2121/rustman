@@ -78,8 +78,9 @@ export const ipc = {
   saveRequest: (input: SaveRequestInput) => invoke<SavedRequest>("save_request", { input }),
   renameRequest: (id: string, name: string) => invoke<void>("rename_request", { id, name }),
   duplicateRequest: (id: string) => invoke<SavedRequest>("duplicate_request", { id }),
-  moveRequest: (id: string, collectionId: string, folderId: string | null) =>
-    invoke<void>("move_request", { id, collectionId, folderId }),
+  /** Moves a request into a folder, before `beforeId` (null = at the end). */
+  moveRequest: (id: string, collectionId: string, folderId: string | null, beforeId: string | null = null) =>
+    invoke<void>("move_request", { id, collectionId, folderId, beforeId }),
   deleteRequest: (id: string) => invoke<void>("delete_request", { id }),
 
   listHistory: (before: number | null, limit = 100) => invoke<HistoryEntry[]>("list_history", { before, limit }),

@@ -1,4 +1,5 @@
-import { ChevronRight, Code2, Save } from "lucide-react";
+import { ChevronRight, Code2, LoaderCircle, Save } from "lucide-react";
+import { useSaving } from "../../stores/saving";
 import { codeDialog } from "../../stores/dialogs";
 import { useSettings } from "../../stores/settings";
 import { toCurl } from "../../lib/curl";
@@ -26,6 +27,8 @@ export function RequestHeader({ request }: { request: RequestDraft }) {
     }),
   );
   const dirty = isDirty(request);
+  const saving = useSaving((s) => !!s.saving[request.id]);
+  const autoSave = useSettings((s) => s.settings.autoSave);
 
   return (
     <div className="flex h-14 shrink-0 items-center gap-2 px-4">
@@ -53,11 +56,13 @@ export function RequestHeader({ request }: { request: RequestDraft }) {
       <button
         type="button"
         onClick={() => void saveTab(request.id)}
-        title="Save (Ctrl+S)"
-        className=" flex h-8 shrink-0 items-center gap-1.5 rounded-md border border-line px-3 text-[13.5px] hover:bg-surface-2"
+        title={autoSave && request.savedId ? "Changes are saved automatically (Ctrl+S saves now)" : "Save (Ctrl+S)"}
+        disabled={saving}
+        aria-busy={saving}
+        className="disabled:cursor-progress  flex h-8 shrink-0 items-center gap-1.5 rounded-md border border-line px-3 text-[13.5px] hover:bg-surface-2"
       >
-        <Save size={15} />
-        {dirty && request.savedId ? "Save changes" : "Save"}
+        {saving ? <LoaderCircle size={15} className="animate-spin" /> : <Save size={15} />}
+        {saving ? "Saving…" : dirty && request.savedId ? "Save changes" : "Save"}
       </button>
     </div>
   );

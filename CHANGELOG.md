@@ -15,6 +15,12 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - Save a response body to a file.
 - cURL import (Import button, or paste a command into the URL bar) and "Code" view to copy a
   request as cURL.
+- Requests in the sidebar can be reordered by drag and drop (or Move up / Move down).
+- Auto-save setting (Settings → Requests): saved requests are written shortly after each edit.
+  The Save button shows a spinner while saving.
+
+### Changed
+- Requests and folders are listed in the order they were created instead of alphabetically.
 
 ### Security
 - Auth passwords, tokens, API key values and secret environment variables are stored in the OS
