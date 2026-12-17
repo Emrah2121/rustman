@@ -7,6 +7,7 @@ import { DialogHost } from "./components/ui/DialogHost";
 import { ContextMenu } from "./components/ui/ContextMenu";
 import { UpdateDialog } from "./components/layout/UpdateDialog";
 import { VariablePopover } from "./components/environments/VariablePopover";
+import { CommandPalette } from "./components/layout/CommandPalette";
 import { useUpdater } from "./stores/updater";
 import { useLayout } from "./stores/layout";
 import { installShortcuts } from "./lib/shortcuts";
@@ -74,6 +75,7 @@ export default function App() {
       <ContextMenu />
       <UpdateDialog />
       <VariablePopover />
+      <CommandPalette />
     </div>
   );
 }

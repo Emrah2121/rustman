@@ -1,6 +1,7 @@
 import { useTabs } from "../stores/tabs";
 import { useLayout } from "../stores/layout";
 import { importDialog, shortcutsDialog } from "../stores/dialogs";
+import { openPalette } from "../stores/palette";
 import { closeRequestTab, sendTab } from "./send";
 import { saveTab } from "./collectionActions";
 
@@ -12,7 +13,7 @@ export function focusUrlInput() {
 }
 
 const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
-const MOD = isMac ? "⌘" : "Ctrl";
+export const MOD = isMac ? "⌘" : "Ctrl";
 
 /** Shortcuts as shown in the help dialog. */
 export const SHORTCUTS: { group: string; items: { keys: string; label: string }[] }[] = [
@@ -39,6 +40,7 @@ export const SHORTCUTS: { group: string; items: { keys: string; label: string }[
   {
     group: "Workspace",
     items: [
+      { keys: `${MOD}+Shift+P`, label: "Command palette (also ${MOD}+P)" },
       { keys: `${MOD}+K`, label: "Search requests" },
       { keys: `${MOD}+B`, label: "Show or hide the sidebar" },
       { keys: `${MOD}+,`, label: "Settings" },
@@ -67,7 +69,10 @@ export function handleShortcut(e: KeyboardEvent): boolean {
   const key = e.key.toLowerCase();
   const tabs = useTabs.getState();
 
-  if (key === "tab" || key === "pagedown" || key === "pageup") {
+  if (key === "p") {
+    // Ctrl+P too: printing makes no sense here, and it is the shortcut many expect.
+    openPalette();
+  } else if (key === "tab" || key === "pagedown" || key === "pageup") {
     switchTab(key === "pageup" || (key === "tab" && e.shiftKey) ? "prev" : "next");
   } else if (!e.shiftKey && /^[1-9]$/.test(e.key)) {
     switchTab(Number(e.key));
@@ -92,8 +97,8 @@ export function handleShortcut(e: KeyboardEvent): boolean {
     useLayout.getState().setSettingsOpen(true);
   } else if (key === "/" || key === "?") {
     void shortcutsDialog();
-  } else if (!e.shiftKey && (key === "p" || key === "r")) {
-    // Block WebView defaults (print, reload) that make no sense here.
+  } else if (!e.shiftKey && key === "r") {
+    // Block the WebView's reload, which would drop unsaved tabs.
   } else {
     return false;
   }

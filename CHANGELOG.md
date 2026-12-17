@@ -6,6 +6,11 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- Command palette (Ctrl+Shift+P or Ctrl+P, or the ⌘ button in the top bar): fuzzy search over
+  every command with its shortcut, environments (the active one is marked), other open tabs and
+  saved requests by name or folder path.
+
 ## [0.6.0] - 2026-12-17
 
 ### Added

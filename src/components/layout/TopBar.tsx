@@ -1,6 +1,7 @@
-import { HardDrive, Import, Moon, Settings, Sun } from "lucide-react";
+import { HardDrive, Import, Moon, Settings, Sun, Command } from "lucide-react";
 import { importDialog } from "../../stores/dialogs";
 import { useTheme } from "../../stores/theme";
+import { openPalette } from "../../stores/palette";
 import { useSettings } from "../../stores/settings";
 import { useLayout } from "../../stores/layout";
 import { UpdateButton } from "./UpdateDialog";
@@ -45,6 +46,9 @@ export function TopBar() {
 
       <div className="flex items-center justify-end gap-1.5">
         <UpdateButton />
+        <IconButton label="Command palette (Ctrl+Shift+P)" onClick={openPalette} className="h-8 w-8">
+          <Command size={16} />
+        </IconButton>
         <IconButton label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"} onClick={toggleTheme} className="h-8 w-8">
           {theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
         </IconButton>

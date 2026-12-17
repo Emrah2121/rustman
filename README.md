@@ -74,7 +74,7 @@ Performance claims will only be published together with reproducible benchmarks.
 | In-app updates from signed GitHub releases (Update button) | ✅ Available |
 | Environments and `{{variables}}`, dynamic values (`{{$guid}}`, `{{$timestamp}}`, …) | ✅ Available |
 | Variables shown in blue; hover one to see or set its value | ✅ Available |
-| Keyboard shortcuts (Ctrl+/ lists them) | ✅ Available |
+| Keyboard shortcuts (Ctrl+/ lists them) and a command palette (Ctrl+Shift+P) | ✅ Available |
 | Secrets (auth passwords, tokens, secret variables) kept in the OS credential store | ✅ Available |
 | Import: cURL, Postman Collection v2.0/v2.1 and environments, OpenAPI 3 / Swagger 2 (JSON, YAML); paste, drop or pick files/folders | ✅ Available |
 | cURL export ("Code") | ✅ Available |
@@ -179,6 +179,7 @@ value, change it, or add it to an environment (the environment is selected for y
 | Ctrl+Enter / Ctrl+S / Ctrl+L / Ctrl+O | Send / save / focus the URL / import |
 | Ctrl+T / Ctrl+W | New tab / close tab |
 | Ctrl+Tab / Ctrl+Shift+Tab / Ctrl+1…8 / Ctrl+9 | Next / previous / n-th / last tab |
+| Ctrl+Shift+P or Ctrl+P | Command palette: run any command, switch environments, jump to tabs and saved requests |
 | Ctrl+K / Ctrl+B / Ctrl+, / Ctrl+/ | Search requests / sidebar / settings / all shortcuts |
 
 On macOS use ⌘ instead of Ctrl.
@@ -202,8 +203,8 @@ The release workflow needs the `TAURI_SIGNING_PRIVATE_KEY` repository secret.
 3. **Persistence** — SQLite with migrations, collections, saved requests, history ✅
 4. **Advanced** — authorization, environments, form-data, file uploads, cURL import/export,
    secrets in the OS credential store ✅
-5. **Polish** — keyboard shortcuts, variable highlighting, error boundaries, lazy loading ✅;
-   still to do: command palette, published benchmarks
+5. **Polish** — keyboard shortcuts, command palette, variable highlighting, error boundaries,
+   lazy loading ✅; still to do: published benchmarks
 6. **Release** — signed installers for Windows, Linux and macOS, in-app updates, CI with cached
    release builds ✅
 
