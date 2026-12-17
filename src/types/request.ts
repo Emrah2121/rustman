@@ -1,0 +1,41 @@
+export const HTTP_METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"] as const;
+export type HttpMethod = (typeof HTTP_METHODS)[number];
+
+export interface KeyValue {
+  id: string;
+  key: string;
+  value: string;
+  enabled: boolean;
+}
+
+export type AuthType = "none" | "basic" | "bearer" | "apikey";
+
+export interface RequestAuth {
+  type: AuthType;
+  basic: { username: string; password: string };
+  bearer: { token: string };
+  apiKey: { key: string; value: string; addTo: "header" | "query" };
+}
+
+export type BodyMode = "none" | "json" | "text" | "form-urlencoded" | "form-data";
+
+export interface RequestBody {
+  mode: BodyMode;
+  /** Used by the `json` and `text` modes. */
+  raw: string;
+  /** Used by the `form-urlencoded` and `form-data` modes. */
+  form: KeyValue[];
+}
+
+/** An editable request open in a tab. */
+export interface RequestDraft {
+  id: string;
+  name: string;
+  method: HttpMethod;
+  url: string;
+  params: KeyValue[];
+  headers: KeyValue[];
+  auth: RequestAuth;
+  body: RequestBody;
+  description: string;
+}

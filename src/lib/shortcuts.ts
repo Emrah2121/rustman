@@ -1,0 +1,40 @@
+import { useTabs } from "../stores/tabs";
+
+/** Focuses and selects the URL input of the active request. */
+export function focusUrlInput() {
+  const el = document.getElementById("request-url") as HTMLInputElement | null;
+  el?.focus();
+  el?.select();
+}
+
+/**
+ * Global keyboard shortcuts. Only Ctrl/Cmd combinations are handled, so plain
+ * typing in inputs and editors is never intercepted.
+ */
+export function handleShortcut(e: KeyboardEvent): boolean {
+  const mod = e.ctrlKey || e.metaKey;
+  if (!mod || e.altKey) return false;
+  const key = e.key.toLowerCase();
+  const tabs = useTabs.getState();
+
+  if (!e.shiftKey && (key === "t" || key === "n")) {
+    tabs.newTab();
+    requestAnimationFrame(focusUrlInput);
+  } else if (!e.shiftKey && key === "w") {
+    tabs.closeTab(tabs.activeId);
+  } else if (!e.shiftKey && key === "l") {
+    focusUrlInput();
+  } else if (!e.shiftKey && (key === "s" || key === "p" || key === "r")) {
+    // Block WebView defaults (save page, print, reload) that make no sense here.
+    // Ctrl+S will save the request once persistence exists.
+  } else {
+    return false;
+  }
+  e.preventDefault();
+  return true;
+}
+
+export function installShortcuts(): () => void {
+  window.addEventListener("keydown", handleShortcut);
+  return () => window.removeEventListener("keydown", handleShortcut);
+}

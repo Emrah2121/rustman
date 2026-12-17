@@ -1,0 +1,152 @@
+@import "tailwindcss";
+
+/* Theme tokens. Switching theme only flips `data-theme` on <html>. */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #14161b;
+  --surface: #1a1d23;
+  --surface-2: #21252c;
+  --surface-3: #2a2f37;
+  --border: #2b3038;
+  --border-strong: #3a404a;
+  --text: #d9dce1;
+  --text-muted: #8c94a1;
+  --text-faint: #646b77;
+  --accent: #f07a3a;
+  --accent-hover: #f58c52;
+  --accent-text: #1a1208;
+  --focus: #5aa9ff;
+  --danger: #f26d6d;
+
+  --m-get: #4fc08d;
+  --m-post: #f2b33d;
+  --m-put: #5aa9ff;
+  --m-patch: #b48ef7;
+  --m-delete: #f26d6d;
+  --m-other: #9aa3b0;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f4f5f7;
+  --surface: #ffffff;
+  --surface-2: #f0f2f5;
+  --surface-3: #e5e8ed;
+  --border: #dde1e7;
+  --border-strong: #c9ced6;
+  --text: #1e2228;
+  --text-muted: #5f6774;
+  --text-faint: #8d94a0;
+  --accent: #d9601f;
+  --accent-hover: #c4531a;
+  --accent-text: #ffffff;
+  --focus: #2b7de9;
+  --danger: #d43c3c;
+
+  --m-get: #1f8f5c;
+  --m-post: #b37a00;
+  --m-put: #2470c9;
+  --m-patch: #7a4fd0;
+  --m-delete: #cf3434;
+  --m-other: #66707e;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+  --color-fg: var(--text);
+  --color-muted: var(--text-muted);
+  --color-faint: var(--text-faint);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-fg: var(--accent-text);
+  --color-focus: var(--focus);
+  --color-danger: var(--danger);
+
+  --font-sans: "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.4;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+  input,
+  textarea,
+  select,
+  button {
+    font: inherit;
+    color: inherit;
+  }
+  input,
+  textarea {
+    user-select: text;
+  }
+  :focus-visible {
+    outline: 1px solid var(--focus);
+    outline-offset: -1px;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--focus) 35%, transparent);
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--surface-3);
+    border: 2px solid transparent;
+    background-clip: padding-box;
+    border-radius: 6px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--border-strong);
+  }
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+}
+
+@layer components {
+  .method-GET { color: var(--m-get); }
+  .method-POST { color: var(--m-post); }
+  .method-PUT { color: var(--m-put); }
+  .method-PATCH { color: var(--m-patch); }
+  .method-DELETE { color: var(--m-delete); }
+  .method-HEAD,
+  .method-OPTIONS { color: var(--m-other); }
+
+  /* Compact form controls shared across the app. */
+  .field {
+    height: 28px;
+    padding: 0 8px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--surface);
+    outline: none;
+  }
+  .field:focus {
+    border-color: var(--focus);
+  }
+  .field::placeholder {
+    color: var(--text-faint);
+  }
+}

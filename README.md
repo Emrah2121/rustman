@@ -1,0 +1,132 @@
+<p align="center">
+  <img src="public/rustman.svg" width="88" alt="Rustman logo" />
+</p>
+
+<h1 align="center">Rustman</h1>
+
+<p align="center">
+  A fast, lightweight, offline-first desktop API client built with Rust and Tauri.
+</p>
+
+<p align="center">
+  <a href="https://github.com/Emrah2121/rustman/actions/workflows/ci.yml"><img src="https://github.com/Emrah2121/rustman/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License" /></a>
+</p>
+
+> **Status: early development.** The application shell is in place; sending requests, collections,
+> history and environments are being built now. See the [roadmap](#roadmap).
+
+## Why Rustman?
+
+- **Native and light.** Uses the operating system's web view instead of bundling a browser engine.
+- **Rust does the work.** HTTP execution, storage and file handling run in Rust, not JavaScript.
+- **Offline-first.** No account, no sign-in, no cloud sync required. Your data stays on your machine.
+- **Familiar workflow.** Tabs, collections, environments and a request/response layout that existing
+  API-client users will recognise.
+
+Performance claims will only be published together with reproducible benchmarks.
+
+## Screenshots
+
+_Screenshots will be added once the first usable release is available._
+
+## Features
+
+| Feature | Status |
+| --- | --- |
+| Desktop shell, resizable layout, request tabs | ✅ Available |
+| Dark and light themes | ✅ Available |
+| HTTP engine (all common methods, headers, query params, bodies, timing, size) | 🚧 Next |
+| Authorization (Basic, Bearer, API key) | 🚧 Planned |
+| Collections, folders and saved requests (SQLite) | 🚧 Planned |
+| Request history | 🚧 Planned |
+| Environments and `{{variables}}` | 🚧 Planned |
+| Form-data and file uploads | 🚧 Planned |
+| Postman Collection v2.1 import, cURL import/export | 🚧 Planned |
+
+## Technology
+
+- **Core:** Rust, [Tauri 2](https://v2.tauri.app/), Tokio
+- **UI:** React, TypeScript, Vite, Tailwind CSS, Zustand, Lucide icons
+- **Planned:** Reqwest with Rustls, SQLx with SQLite, CodeMirror 6
+
+```
+React UI ──invoke()──▶ Tauri IPC ──▶ Rust commands ──▶ HTTP engine / SQLite / filesystem
+         ◀──result / events──────────────────────────
+```
+
+The frontend never performs network requests or disk access directly; everything goes through typed
+Tauri commands defined in `src-tauri/src/commands` and wrapped in `src/lib/ipc.ts`.
+
+## Download
+
+Pre-built installers for Windows (`.msi` / `.exe`), Linux (`.deb` / `.AppImage`) and macOS (`.dmg`)
+will be published on the [Releases](https://github.com/Emrah2121/rustman/releases) page starting with
+the first public release. Until then, build from source as described below.
+
+## Development setup
+
+Prerequisites:
+
+- [Rust](https://rustup.rs/) stable
+- [Node.js](https://nodejs.org/) 20+ with npm
+- Tauri 2 system dependencies for your platform: <https://v2.tauri.app/start/prerequisites/>
+
+```bash
+git clone https://github.com/Emrah2121/rustman.git
+cd rustman
+npm install
+npm run tauri dev
+```
+
+> **Windows note:** if *Smart App Control* is enabled, Windows blocks locally compiled, unsigned
+> binaries (including Cargo build scripts), and builds fail with
+> `An Application Control policy has blocked this file`.
+
+### Useful commands
+
+| Command | Description |
+| --- | --- |
+| `npm run tauri dev` | Run the desktop app with hot reload |
+| `npm run typecheck` | Type-check the frontend |
+| `npm test` | Run frontend unit tests |
+| `cd src-tauri && cargo test` | Run Rust tests |
+| `cd src-tauri && cargo clippy --all-targets -- -D warnings` | Lint Rust code |
+
+## Build
+
+```bash
+npm run tauri build
+```
+
+Installers are written to `src-tauri/target/release/bundle/`.
+
+## Data location
+
+Rustman stores its local data in the operating system's application data directory:
+
+| OS | Path |
+| --- | --- |
+| Windows | `%APPDATA%\dev.rustman.app` |
+| macOS | `~/Library/Application Support/dev.rustman.app` |
+| Linux | `~/.local/share/dev.rustman.app` |
+
+## Roadmap
+
+1. **Foundation** — desktop shell, layout, themes, CI ✅
+2. **HTTP engine** — methods, headers, query params, JSON bodies, response viewer, timing and size
+3. **Persistence** — SQLite with migrations, collections, saved requests, history
+4. **Advanced** — authorization, environments, form-data, file uploads, cookies, cURL import/export,
+   Postman v2.1 import
+5. **Polish** — keyboard shortcuts, command palette, performance work, benchmarks
+6. **Release** — signed installers for Windows, Linux and macOS via GitHub Releases
+
+## Contributing
+
+Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
+
+## License
+
+[MIT](LICENSE) © Emrah2121
+
+Rustman is an independent open-source project and is not affiliated with or endorsed by Postman, Inc.

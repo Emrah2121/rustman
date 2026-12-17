@@ -1,0 +1,65 @@
+//! Application-wide error type.
+//!
+//! Errors are serialised to the frontend as `{ "kind": "...", "message": "..." }`
+//! so the UI can react to the category without parsing strings.
+
+use serde::{Serialize, Serializer};
+
+pub type AppResult<T> = Result<T, AppError>;
+
+#[derive(Debug, thiserror::Error)]
+pub enum AppError {
+    #[error("invalid input: {0}")]
+    InvalidInput(String),
+
+    #[error("not found: {0}")]
+    NotFound(String),
+
+    #[error("I/O error: {0}")]
+    Io(#[from] std::io::Error),
+
+    #[error("{0}")]
+    Tauri(#[from] tauri::Error),
+}
+
+impl AppError {
+    /// Stable, machine-readable category for the frontend.
+    pub fn kind(&self) -> &'static str {
+        match self {
+            AppError::InvalidInput(_) => "invalid_input",
+            AppError::NotFound(_) => "not_found",
+            AppError::Io(_) => "io",
+            AppError::Tauri(_) => "internal",
+        }
+    }
+}
+
+impl Serialize for AppError {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        use serde::ser::SerializeStruct;
+        let mut s = serializer.serialize_struct("AppError", 2)?;
+        s.serialize_field("kind", self.kind())?;
+        s.serialize_field("message", &self.to_string())?;
+        s.end()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn serialises_kind_and_message() {
+        let err = AppError::InvalidInput("URL is empty".into());
+        let json = serde_json::to_value(&err).unwrap();
+        assert_eq!(json["kind"], "invalid_input");
+        assert_eq!(json["message"], "invalid input: URL is empty");
+    }
+
+    #[test]
+    fn io_errors_convert() {
+        let io = std::io::Error::new(std::io::ErrorKind::PermissionDenied, "denied");
+        let err: AppError = io.into();
+        assert_eq!(err.kind(), "io");
+    }
+}
