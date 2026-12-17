@@ -6,6 +6,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-17
+
 ### Changed
 - New interface layout: light theme by default, top search bar for saved requests (Ctrl+K),
   sidebar sections as tabs above the panel, filter field and hover actions in the collections
