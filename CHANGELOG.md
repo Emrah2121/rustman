@@ -6,6 +6,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-17
+
 ### Added
 - New Import window: paste text, drop files anywhere on it, or select files or whole folders.
   Supports cURL, Postman Collection v2.0/v2.1 (folders, auth inheritance, bodies, path and
