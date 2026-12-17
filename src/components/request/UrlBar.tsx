@@ -3,6 +3,7 @@ import type { RequestDraft } from "../../types/request";
 import { useTabs } from "../../stores/tabs";
 import { useResponses } from "../../stores/responses";
 import { cancelTab, sendTab } from "../../lib/send";
+import { saveTab } from "../../lib/collectionActions";
 import { paramsFromUrl } from "../../lib/urlParams";
 import { Button } from "../ui/Button";
 import { MethodSelect } from "./MethodSelect";
@@ -50,7 +51,7 @@ export function UrlBar({ request }: { request: RequestDraft }) {
           Send
         </Button>
       )}
-      <Button disabled className="h-8" title="Saving requests is not available in this build yet">
+      <Button className="h-8" title="Save (Ctrl+S)" onClick={() => void saveTab(request.id)}>
         <Save size={14} />
         Save
       </Button>

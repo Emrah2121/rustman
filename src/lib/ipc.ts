@@ -4,6 +4,14 @@
  */
 import { invoke } from "@tauri-apps/api/core";
 import type { HttpRequestSpec, HttpResponseData } from "../types/response";
+import type {
+  AppSettings,
+  CollectionTree,
+  Folder,
+  HistoryEntry,
+  SavedRequest,
+  SaveRequestInput,
+} from "../types/collections";
 
 export interface AppInfo {
   name: string;
@@ -42,4 +50,28 @@ export const ipc = {
   sendRequest: (requestId: string, request: HttpRequestSpec) =>
     invoke<HttpResponseData>("send_request", { requestId, request }),
   cancelRequest: (requestId: string) => invoke<boolean>("cancel_request", { requestId }),
+
+  listCollections: () => invoke<CollectionTree[]>("list_collections"),
+  createCollection: (name: string) => invoke<{ id: string; name: string }>("create_collection", { name }),
+  renameCollection: (id: string, name: string) => invoke<void>("rename_collection", { id, name }),
+  deleteCollection: (id: string) => invoke<void>("delete_collection", { id }),
+  createFolder: (collectionId: string, parentId: string | null, name: string) =>
+    invoke<Folder>("create_folder", { collectionId, parentId, name }),
+  renameFolder: (id: string, name: string) => invoke<void>("rename_folder", { id, name }),
+  deleteFolder: (id: string) => invoke<void>("delete_folder", { id }),
+  getRequest: (id: string) => invoke<SavedRequest>("get_request", { id }),
+  saveRequest: (input: SaveRequestInput) => invoke<SavedRequest>("save_request", { input }),
+  renameRequest: (id: string, name: string) => invoke<void>("rename_request", { id, name }),
+  duplicateRequest: (id: string) => invoke<SavedRequest>("duplicate_request", { id }),
+  moveRequest: (id: string, collectionId: string, folderId: string | null) =>
+    invoke<void>("move_request", { id, collectionId, folderId }),
+  deleteRequest: (id: string) => invoke<void>("delete_request", { id }),
+
+  listHistory: (before: number | null, limit = 100) => invoke<HistoryEntry[]>("list_history", { before, limit }),
+  getHistoryRequest: (id: number) => invoke<HttpRequestSpec>("get_history_request", { id }),
+  deleteHistoryEntry: (id: number) => invoke<void>("delete_history_entry", { id }),
+  clearHistory: () => invoke<void>("clear_history"),
+
+  getSettings: () => invoke<AppSettings>("get_settings"),
+  updateSettings: (settings: AppSettings) => invoke<AppSettings>("update_settings", { settings }),
 };

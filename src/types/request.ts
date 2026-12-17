@@ -38,4 +38,8 @@ export interface RequestDraft {
   auth: RequestAuth;
   body: RequestBody;
   description: string;
+  /** Id of the saved request this tab edits, or null for an unsaved request. */
+  savedId: string | null;
+  /** Snapshot of the content when it was opened or last saved; used to detect unsaved changes. */
+  baseline: string;
 }

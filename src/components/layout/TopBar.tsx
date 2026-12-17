@@ -1,12 +1,14 @@
 import { ChevronDown, HardDrive, Moon, Settings, Sun } from "lucide-react";
 import { useTheme } from "../../stores/theme";
+import { useSettings } from "../../stores/settings";
 import { useLayout } from "../../stores/layout";
 import { IconButton } from "../ui/IconButton";
 import { Logo, Wordmark } from "./Logo";
 
 export function TopBar() {
   const theme = useTheme((s) => s.theme);
-  const toggleTheme = useTheme((s) => s.toggle);
+  const setTheme = useSettings((s) => s.setTheme);
+  const toggleTheme = () => setTheme(theme === "dark" ? "light" : "dark");
   const openSettings = useLayout((s) => s.setSettingsOpen);
 
   return (

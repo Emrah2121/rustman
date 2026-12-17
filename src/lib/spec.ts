@@ -1,10 +1,10 @@
 import type { RequestDraft } from "../types/request";
 import type { HttpRequestSpec } from "../types/response";
-
-export const DEFAULT_TIMEOUT_MS = 30_000;
+import type { AppSettings } from "../types/collections";
+import { DEFAULT_SETTINGS } from "../stores/settings";
 
 /** Converts an editor draft into the payload for the Rust HTTP engine. */
-export function toSpec(draft: RequestDraft): HttpRequestSpec {
+export function toSpec(draft: RequestDraft, settings: AppSettings = DEFAULT_SETTINGS): HttpRequestSpec {
   const rows = (list: RequestDraft["headers"]) =>
     list.map(({ key, value, enabled }) => ({ key, value, enabled }));
 
@@ -43,6 +43,6 @@ export function toSpec(draft: RequestDraft): HttpRequestSpec {
     headers: rows(draft.headers),
     auth,
     body,
-    options: { timeoutMs: DEFAULT_TIMEOUT_MS, followRedirects: true },
+    options: { timeoutMs: settings.timeoutMs, followRedirects: settings.followRedirects },
   };
 }

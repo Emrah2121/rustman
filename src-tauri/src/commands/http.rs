@@ -4,6 +4,7 @@ use std::sync::Mutex;
 use tauri::State;
 use tokio::sync::oneshot;
 
+use crate::db::{history, Db, SettingsState};
 use crate::http::{self, HttpClients, HttpRequestSpec, HttpResponseData};
 use crate::{AppError, AppResult};
 
@@ -26,6 +27,8 @@ impl HttpState {
 #[tauri::command]
 pub async fn send_request(
     state: State<'_, HttpState>,
+    db: State<'_, Db>,
+    settings: State<'_, SettingsState>,
     request_id: String,
     request: HttpRequestSpec,
 ) -> AppResult<HttpResponseData> {
@@ -42,6 +45,23 @@ pub async fn send_request(
     };
 
     state.in_flight().remove(&request_id);
+
+    if settings.get().history_enabled && !matches!(result, Err(AppError::Cancelled)) {
+        let outcome = match &result {
+            Ok(r) => history::Outcome {
+                status: Some(r.status),
+                duration_ms: Some(r.timing.total_ms),
+                error: None,
+            },
+            Err(e) => history::Outcome {
+                status: None,
+                duration_ms: None,
+                error: Some(e.kind()),
+            },
+        };
+        // History is best effort: a failed write must not hide the response.
+        let _ = history::add(&db.0, &request, outcome).await;
+    }
     result
 }
 

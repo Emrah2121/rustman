@@ -30,6 +30,9 @@ pub enum AppError {
     #[error("The request was cancelled.")]
     Cancelled,
 
+    #[error("Database error: {0}")]
+    Database(String),
+
     #[error("I/O error: {0}")]
     Io(#[from] std::io::Error),
 
@@ -48,9 +51,25 @@ impl AppError {
             AppError::Tls(_) => "tls",
             AppError::Http(_) => "http",
             AppError::Cancelled => "cancelled",
+            AppError::Database(_) => "database",
             AppError::Io(_) => "io",
             AppError::Tauri(_) => "internal",
         }
+    }
+}
+
+impl From<sqlx::Error> for AppError {
+    fn from(err: sqlx::Error) -> Self {
+        match err {
+            sqlx::Error::RowNotFound => AppError::NotFound("record not found".into()),
+            other => AppError::Database(other.to_string()),
+        }
+    }
+}
+
+impl From<sqlx::migrate::MigrateError> for AppError {
+    fn from(err: sqlx::migrate::MigrateError) -> Self {
+        AppError::Database(format!("migration failed: {err}"))
     }
 }
 

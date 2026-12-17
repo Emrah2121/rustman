@@ -7,6 +7,14 @@ and the project uses [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- Local SQLite database (SQLx) in the app data directory, with migrations, foreign keys and indexes.
+- Collections with nested folders and saved requests: create, rename, duplicate, delete, move by
+  drag and drop, search, context menus.
+- Save with `Ctrl+S` or the Save button; unsaved changes are marked on tabs and confirmed on close.
+- Request history with status and duration, grouped by day: reopen, delete, clear; passwords,
+  tokens, API keys and credential headers are removed before writing.
+- Settings: request timeout, follow redirects, enable/disable history, clear history; theme is
+  stored in the database.
 - HTTP engine in Rust (reqwest + rustls with the OS certificate store): all common methods, headers,
   query parameters, JSON / text / x-www-form-urlencoded / multipart bodies, Basic / Bearer / API key
   authorization, timeouts, redirects and cancellation. Request URLs are stripped from error messages.

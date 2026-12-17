@@ -2,6 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { useLayout } from "../../stores/layout";
 import { useTheme, type Theme } from "../../stores/theme";
+import { useSettings } from "../../stores/settings";
+import { useHistory } from "../../stores/history";
+import { confirmDialog, showError } from "../../stores/dialogs";
+import { Button } from "../ui/Button";
 import { errorMessage, ipc, isTauri, type AppInfo } from "../../lib/ipc";
 import { IconButton } from "../ui/IconButton";
 
@@ -31,7 +35,7 @@ export function SettingsDialog() {
 
 function SettingsContent({ onClose }: { onClose: () => void }) {
   const theme = useTheme((s) => s.theme);
-  const setTheme = useTheme((s) => s.setTheme);
+  const setTheme = useSettings((s) => s.setTheme);
   const [info, setInfo] = useState<AppInfo | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -68,6 +72,9 @@ function SettingsContent({ onClose }: { onClose: () => void }) {
           </div>
         </section>
 
+        <RequestSettings />
+        <HistorySettings />
+
         <section>
           <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted">About</h3>
           {error && <p className="text-[12px] text-muted">{error}</p>}
@@ -88,5 +95,96 @@ function SettingsContent({ onClose }: { onClose: () => void }) {
         </section>
       </div>
     </div>
+  );
+}
+
+function SectionTitle({ children }: { children: string }) {
+  return <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted">{children}</h3>;
+}
+
+function RequestSettings() {
+  const settings = useSettings((s) => s.settings);
+  const update = useSettings((s) => s.update);
+  const [timeout, setTimeoutText] = useState(String(settings.timeoutMs / 1000));
+  const [error, setError] = useState<string | null>(null);
+
+  const saveTimeout = () => {
+    const seconds = Number(timeout);
+    if (!Number.isFinite(seconds) || seconds <= 0 || seconds > 600) {
+      setError("Enter a timeout between 0.001 and 600 seconds.");
+      return;
+    }
+    setError(null);
+    update({ timeoutMs: Math.round(seconds * 1000) }).catch((e: Error) => setError(e.message));
+  };
+
+  return (
+    <section>
+      <SectionTitle>Requests</SectionTitle>
+      <div className="space-y-2 text-[12.5px]">
+        <label className="flex items-center gap-3">
+          <span className="w-40 text-muted">Request timeout (seconds)</span>
+          <input
+            type="number"
+            min={0.001}
+            max={600}
+            step="any"
+            value={timeout}
+            onChange={(e) => setTimeoutText(e.target.value)}
+            onBlur={saveTimeout}
+            onKeyDown={(e) => e.key === "Enter" && saveTimeout()}
+            className="field w-24"
+          />
+        </label>
+        <label className="flex items-center gap-2">
+          <input
+            type="checkbox"
+            checked={settings.followRedirects}
+            onChange={(e) => void update({ followRedirects: e.target.checked }).catch((err: Error) => setError(err.message))}
+            className="accent-[var(--accent)]"
+          />
+          Follow redirects automatically
+        </label>
+        <p className="text-[11.5px] text-faint">TLS certificates are always verified.</p>
+        {error && <p className="text-[12px] text-danger">{error}</p>}
+      </div>
+    </section>
+  );
+}
+
+function HistorySettings() {
+  const enabled = useSettings((s) => s.settings.historyEnabled);
+  const update = useSettings((s) => s.update);
+  const clear = useHistory((s) => s.clear);
+
+  const onClear = async () => {
+    const ok = await confirmDialog({
+      title: "Clear history?",
+      message: "All history entries will be deleted permanently.",
+      confirmLabel: "Clear",
+      danger: true,
+    });
+    if (ok) await clear().catch((e) => showError("Could not clear history", e));
+  };
+
+  return (
+    <section>
+      <SectionTitle>History</SectionTitle>
+      <div className="flex items-center gap-3 text-[12.5px]">
+        <label className="flex items-center gap-2">
+          <input
+            type="checkbox"
+            checked={enabled}
+            onChange={(e) => void update({ historyEnabled: e.target.checked }).catch((err) => showError("Could not save", err))}
+            className="accent-[var(--accent)]"
+          />
+          Save sent requests to history
+        </label>
+        <Button className="ml-auto" onClick={onClear}>
+          Clear history
+        </Button>
+      </div>
+      <p className="mt-1 text-[11.5px] text-faint">Passwords, tokens and API keys are never written to history.</p>
+    </section>
   );
 }

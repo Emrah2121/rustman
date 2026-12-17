@@ -1,11 +1,13 @@
 import { create } from "zustand";
 import type { RequestDraft } from "../types/request";
-import { createRequestDraft } from "../lib/request";
+import { createRequestDraft, draftContent } from "../lib/request";
 
 interface TabsState {
   tabs: RequestDraft[];
   activeId: string;
   newTab: () => void;
+  /** Opens a draft in a new tab, or in place of the active tab if that one is empty and untouched. */
+  openDraft: (draft: RequestDraft) => void;
   closeTab: (id: string) => void;
   setActive: (id: string) => void;
   /** Replace fields of a request draft. */
@@ -22,6 +24,17 @@ export const useTabs = create<TabsState>()((set) => ({
     set((s) => {
       const tab = createRequestDraft();
       return { tabs: [...s.tabs, tab], activeId: tab.id };
+    }),
+
+  openDraft: (draft) =>
+    set((s) => {
+      const active = s.tabs.find((t) => t.id === s.activeId);
+      const pristine =
+        active && active.savedId === null && active.url === "" && draftContent(active) === active.baseline;
+      if (pristine) {
+        return { tabs: s.tabs.map((t) => (t.id === active.id ? draft : t)), activeId: draft.id };
+      }
+      return { tabs: [...s.tabs, draft], activeId: draft.id };
     }),
 
   closeTab: (id) =>

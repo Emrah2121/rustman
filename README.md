@@ -13,8 +13,8 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License" /></a>
 </p>
 
-> **Status: early development.** Requests can be sent and inspected; collections, history and
-> environments are being built now. See the [roadmap](#roadmap).
+> **Status: early development.** Requests can be sent, saved into collections and found again in
+> history; environments and import/export are being built now. See the [roadmap](#roadmap).
 
 ## Why Rustman?
 
@@ -42,8 +42,9 @@ _Screenshots will be added once the first usable release is available._
 | Response viewer: status, time, size, pretty/raw JSON, HTML/XML highlighting, search, headers, cookies, copy | ✅ Available |
 | Timeouts, redirects, TLS verification (rustls + OS certificate store), request cancellation | ✅ Available |
 | File uploads, saving responses to a file | 🚧 Planned |
-| Collections, folders and saved requests (SQLite) | 🚧 Planned |
-| Request history | 🚧 Planned |
+| Collections, nested folders, saved requests, rename / duplicate / delete, drag and drop | ✅ Available |
+| Request history (secrets removed), reopen, delete, clear, can be turned off | ✅ Available |
+| Settings: theme, request timeout, redirects, history | ✅ Available |
 | Environments and `{{variables}}` | 🚧 Planned |
 | Form-data and file uploads | 🚧 Planned |
 | Postman Collection v2.1 import, cURL import/export | 🚧 Planned |
@@ -52,7 +53,7 @@ _Screenshots will be added once the first usable release is available._
 
 - **Core:** Rust, [Tauri 2](https://v2.tauri.app/), Tokio, Reqwest with Rustls
 - **UI:** React, TypeScript, Vite, Tailwind CSS, Zustand, CodeMirror 6, Lucide icons
-- **Planned:** SQLx with SQLite
+- **Storage:** SQLite through SQLx, with embedded migrations
 
 ```
 React UI ──invoke()──▶ Tauri IPC ──▶ Rust commands ──▶ HTTP engine / SQLite / filesystem
@@ -107,7 +108,8 @@ Installers are written to `src-tauri/target/release/bundle/`.
 
 ## Data location
 
-Rustman stores its local data in the operating system's application data directory:
+Rustman stores its local data (`rustman.db`, a SQLite database) in the operating system's application
+data directory:
 
 | OS | Path |
 | --- | --- |
@@ -119,7 +121,7 @@ Rustman stores its local data in the operating system's application data directo
 
 1. **Foundation** — desktop shell, layout, themes, CI ✅
 2. **HTTP engine** — methods, headers, query params, JSON bodies, response viewer, timing and size ✅
-3. **Persistence** — SQLite with migrations, collections, saved requests, history
+3. **Persistence** — SQLite with migrations, collections, saved requests, history ✅
 4. **Advanced** — authorization, environments, form-data, file uploads, cookies, cURL import/export,
    Postman v2.1 import
 5. **Polish** — keyboard shortcuts, command palette, performance work, benchmarks

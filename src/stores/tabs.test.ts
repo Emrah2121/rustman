@@ -46,4 +46,17 @@ describe("tabs store", () => {
     expect(b2.method).toBe("POST");
     expect(b2.url).toBe("https://example.test");
   });
+
+  it("opens a draft in place of an untouched empty tab", () => {
+    const pristine = useTabs.getState().tabs[0];
+    const draft = createRequestDraft({ url: "https://x.test", savedId: "saved-1" });
+    useTabs.getState().openDraft(draft);
+    expect(useTabs.getState().tabs.map((t) => t.id)).toEqual([draft.id]);
+    expect(useTabs.getState().tabs.some((t) => t.id === pristine.id)).toBe(false);
+
+    const second = createRequestDraft({ url: "https://y.test" });
+    useTabs.getState().openDraft(second);
+    expect(useTabs.getState().tabs).toHaveLength(2);
+    expect(useTabs.getState().activeId).toBe(second.id);
+  });
 });

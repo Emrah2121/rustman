@@ -50,7 +50,8 @@ cargo test
 | `src/` | React + TypeScript UI. No network or disk access happens here. |
 | `src/lib/ipc.ts` | The only module that calls Tauri commands. |
 | `src/stores/` | Zustand stores (tabs, layout, theme). |
-| `src-tauri/src/` | Rust core: commands, error handling and (later) HTTP engine and database. |
+| `src-tauri/src/` | Rust core: commands, error handling, HTTP engine (`http/`) and database (`db/`). |
+| `src-tauri/migrations/` | SQL migrations, applied automatically at startup. Never edit a released migration; add a new one. |
 | `src-tauri/capabilities/` | Tauri permission allowlist. Keep it minimal. |
 
 ## Code style

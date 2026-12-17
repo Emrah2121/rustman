@@ -9,7 +9,7 @@ fn enabled_default() -> bool {
     true
 }
 
-#[derive(Debug, Clone, Deserialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct KeyValue {
     pub key: String,
@@ -33,7 +33,7 @@ impl KeyValue {
     }
 }
 
-#[derive(Debug, Clone, Copy, Deserialize, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Default)]
 #[serde(rename_all = "lowercase")]
 pub enum ApiKeyLocation {
     #[default]
@@ -41,7 +41,7 @@ pub enum ApiKeyLocation {
     Query,
 }
 
-#[derive(Debug, Clone, Deserialize, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Default)]
 #[serde(tag = "type", rename_all = "lowercase")]
 pub enum Auth {
     #[default]
@@ -62,7 +62,7 @@ pub enum Auth {
     },
 }
 
-#[derive(Debug, Clone, Deserialize, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Default)]
 #[serde(tag = "mode", rename_all = "kebab-case")]
 pub enum Body {
     #[default]
@@ -81,7 +81,7 @@ pub enum Body {
     },
 }
 
-#[derive(Debug, Clone, Deserialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase", default)]
 pub struct RequestOptions {
     pub timeout_ms: u64,
@@ -98,7 +98,7 @@ impl Default for RequestOptions {
 }
 
 /// A request as described by the user, before execution.
-#[derive(Debug, Clone, Deserialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct HttpRequestSpec {
     pub method: String,

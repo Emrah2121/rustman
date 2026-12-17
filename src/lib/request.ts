@@ -5,8 +5,17 @@ export function emptyKeyValue(): KeyValue {
   return { id: newId(), key: "", value: "", enabled: true };
 }
 
+/** Serialises the parts of a draft that are saved, for change detection. */
+export function draftContent(d: Omit<RequestDraft, "id" | "savedId" | "baseline">): string {
+  return JSON.stringify([d.name, d.method, d.url, d.params, d.headers, d.auth, d.body, d.description]);
+}
+
+export function isDirty(d: RequestDraft): boolean {
+  return draftContent(d) !== d.baseline;
+}
+
 export function createRequestDraft(overrides: Partial<RequestDraft> = {}): RequestDraft {
-  return {
+  const draft: RequestDraft = {
     id: newId(),
     name: "Untitled request",
     method: "GET",
@@ -21,8 +30,12 @@ export function createRequestDraft(overrides: Partial<RequestDraft> = {}): Reque
     },
     body: { mode: "none", raw: "", form: [] },
     description: "",
+    savedId: null,
+    baseline: "",
     ...overrides,
   };
+  if (!overrides.baseline) draft.baseline = draftContent(draft);
+  return draft;
 }
 
 /** Number of rows that would actually be sent (enabled and with a key). */

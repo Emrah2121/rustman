@@ -2,7 +2,11 @@ import { useTabs } from "../stores/tabs";
 import { useResponses } from "../stores/responses";
 import { ipc, isTauri, toIpcError } from "./ipc";
 import { newId } from "./id";
+import { isDirty, tabLabel } from "./request";
+import { confirmDialog } from "../stores/dialogs";
 import { toSpec } from "./spec";
+import { useSettings } from "../stores/settings";
+import { useHistory } from "../stores/history";
 
 /** Sends the request of a tab through the Rust engine and stores the result. */
 export async function sendTab(tabId: string): Promise<void> {
@@ -29,11 +33,13 @@ export async function sendTab(tabId: string): Promise<void> {
   };
 
   try {
-    const response = await ipc.sendRequest(requestId, toSpec(draft));
+    const response = await ipc.sendRequest(requestId, toSpec(draft, useSettings.getState().settings));
     if (stillCurrent()) useResponses.getState().set(tabId, { status: "done", response });
   } catch (err) {
     if (stillCurrent()) useResponses.getState().set(tabId, { status: "error", error: toIpcError(err) });
   }
+  // The backend recorded the request; refresh the list if it is loaded.
+  if (useSettings.getState().settings.historyEnabled) void useHistory.getState().refresh();
 }
 
 export function cancelTab(tabId: string): void {
@@ -47,8 +53,19 @@ export function disposeTab(tabId: string): void {
   useResponses.getState().clear(tabId);
 }
 
-/** Closes a request tab and releases its response. */
-export function closeRequestTab(tabId: string): void {
+/** Closes a request tab, asking first if it has unsaved changes. */
+export async function closeRequestTab(tabId: string): Promise<void> {
+  const tab = useTabs.getState().tabs.find((t) => t.id === tabId);
+  if (!tab) return;
+  if (isDirty(tab) && (tab.savedId !== null || tab.url.trim() !== "")) {
+    const ok = await confirmDialog({
+      title: "Discard unsaved changes?",
+      message: `"${tabLabel(tab)}" has changes that have not been saved.`,
+      confirmLabel: "Discard",
+      danger: true,
+    });
+    if (!ok) return;
+  }
   disposeTab(tabId);
   useTabs.getState().closeTab(tabId);
 }

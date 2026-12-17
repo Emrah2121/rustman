@@ -1,4 +1,8 @@
 import { useEffect } from "react";
+import { useSettings } from "./stores/settings";
+import { useCollections } from "./stores/collections";
+import { DialogHost } from "./components/ui/DialogHost";
+import { ContextMenu } from "./components/ui/ContextMenu";
 import { useLayout } from "./stores/layout";
 import { installShortcuts } from "./lib/shortcuts";
 import { TopBar } from "./components/layout/TopBar";
@@ -17,6 +21,10 @@ export default function App() {
   const setSidebarWidth = useLayout((s) => s.setSidebarWidth);
 
   useEffect(installShortcuts, []);
+  useEffect(() => {
+    void useSettings.getState().load();
+    void useCollections.getState().load();
+  }, []);
 
   return (
     <div className="flex h-full flex-col">
@@ -41,6 +49,8 @@ export default function App() {
       </div>
       <StatusBar />
       <SettingsDialog />
+      <DialogHost />
+      <ContextMenu />
     </div>
   );
 }

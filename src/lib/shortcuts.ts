@@ -1,5 +1,6 @@
 import { useTabs } from "../stores/tabs";
 import { closeRequestTab, sendTab } from "./send";
+import { saveTab } from "./collectionActions";
 
 /** Focuses and selects the URL input of the active request. */
 export function focusUrlInput() {
@@ -24,12 +25,13 @@ export function handleShortcut(e: KeyboardEvent): boolean {
     tabs.newTab();
     requestAnimationFrame(focusUrlInput);
   } else if (!e.shiftKey && key === "w") {
-    closeRequestTab(tabs.activeId);
+    void closeRequestTab(tabs.activeId);
   } else if (!e.shiftKey && key === "l") {
     focusUrlInput();
-  } else if (!e.shiftKey && (key === "s" || key === "p" || key === "r")) {
-    // Block WebView defaults (save page, print, reload) that make no sense here.
-    // Ctrl+S will save the request once persistence exists.
+  } else if (!e.shiftKey && key === "s") {
+    void saveTab(tabs.activeId);
+  } else if (!e.shiftKey && (key === "p" || key === "r")) {
+    // Block WebView defaults (print, reload) that make no sense here.
   } else {
     return false;
   }

@@ -1,7 +1,11 @@
 import type { ComponentType } from "react";
-import { Boxes, FileInput, FileOutput, FolderTree, History, Layers, Search } from "lucide-react";
+import { useState } from "react";
+import { Boxes, FileInput, FileOutput, FolderTree, History, Layers } from "lucide-react";
 import { useLayout, type SidebarSection } from "../../stores/layout";
 import { IconButton } from "../ui/IconButton";
+import { CollectionsPanel } from "./CollectionsPanel";
+import { HistoryPanel } from "./HistoryPanel";
+import { PanelSearch } from "./PanelSearch";
 
 interface SectionDef {
   id: SidebarSection;
@@ -70,29 +74,31 @@ export function SidebarRail() {
 /** Resizable panel showing the selected sidebar section. */
 export function SidebarPanel() {
   const sectionId = useLayout((s) => s.sidebarSection);
-  const section = SECTIONS.find((s) => s.id === sectionId) ?? SECTIONS[0];
-  const Icon = section.icon;
-
   return (
-    <aside className="flex h-full flex-col bg-surface" aria-label={section.label}>
+    <aside className="h-full bg-surface" aria-label="Sidebar panel">
+      {sectionId === "collections" && <CollectionsPanel />}
+      {sectionId === "history" && <HistoryPanel />}
+      {(sectionId === "environments" || sectionId === "apis") && (
+        <PlaceholderPanel section={SECTIONS.find((s) => s.id === sectionId) ?? SECTIONS[0]} />
+      )}
+    </aside>
+  );
+}
+
+function PlaceholderPanel({ section }: { section: SectionDef }) {
+  const Icon = section.icon;
+  const [query, setQuery] = useState("");
+  return (
+    <div className="flex h-full flex-col">
       <div className="flex h-9 shrink-0 items-center px-3 text-[11px] font-semibold uppercase tracking-wider text-muted">
         {section.label}
       </div>
-      <div className="px-2 pb-2">
-        <label className="flex h-7 items-center gap-1.5 rounded border border-line bg-bg px-2 focus-within:border-focus">
-          <Search size={13} className="shrink-0 text-faint" />
-          <input
-            type="search"
-            placeholder={`Search ${section.label.toLowerCase()}`}
-            className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-faint"
-          />
-        </label>
-      </div>
+      <PanelSearch value={query} onChange={setQuery} placeholder={`Search ${section.label.toLowerCase()}`} />
       <div className="flex flex-1 flex-col items-center justify-center gap-2 px-6 pb-16 text-center">
         <Icon size={28} />
         <p className="text-[13px] font-medium text-fg">{section.emptyTitle}</p>
         <p className="text-[12px] leading-relaxed text-muted">{section.emptyText}</p>
       </div>
-    </aside>
+    </div>
   );
 }
