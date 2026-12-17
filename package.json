@@ -1,7 +1,7 @@
 {
   "name": "rustman",
   "private": true,
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Rustman — a fast, lightweight, offline-first desktop API client built with Rust and Tauri.",
   "license": "MIT",
   "type": "module",
