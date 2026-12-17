@@ -1,6 +1,7 @@
 import { ChevronDown, HardDrive, Moon, Settings, Sun } from "lucide-react";
 import { useTheme } from "../../stores/theme";
 import { useSettings } from "../../stores/settings";
+import { UpdateButton } from "./UpdateDialog";
 import { useLayout } from "../../stores/layout";
 import { IconButton } from "../ui/IconButton";
 import { Logo, Wordmark } from "./Logo";
@@ -41,6 +42,7 @@ export function TopBar() {
         >
           <option value="">No environment</option>
         </select>
+        <UpdateButton />
         <IconButton label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"} onClick={toggleTheme}>
           {theme === "dark" ? <Sun size={15} /> : <Moon size={15} />}
         </IconButton>

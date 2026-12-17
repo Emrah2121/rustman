@@ -6,7 +6,13 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-17
+
 ### Added
+- In-app updates: Rustman checks the latest GitHub release at startup and shows an **Update**
+  button when a newer version exists; updates are signature-verified, installed and the app
+  restarts. "Check for updates" in Settings → About.
+- Release workflow that builds signed installers and the updater manifest for version tags.
 - Local SQLite database (SQLx) in the app data directory, with migrations, foreign keys and indexes.
 - Collections with nested folders and saved requests: create, rename, duplicate, delete, move by
   drag and drop, search, context menus.

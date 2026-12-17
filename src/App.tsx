@@ -3,6 +3,8 @@ import { useSettings } from "./stores/settings";
 import { useCollections } from "./stores/collections";
 import { DialogHost } from "./components/ui/DialogHost";
 import { ContextMenu } from "./components/ui/ContextMenu";
+import { UpdateDialog } from "./components/layout/UpdateDialog";
+import { useUpdater } from "./stores/updater";
 import { useLayout } from "./stores/layout";
 import { installShortcuts } from "./lib/shortcuts";
 import { TopBar } from "./components/layout/TopBar";
@@ -24,6 +26,9 @@ export default function App() {
   useEffect(() => {
     void useSettings.getState().load();
     void useCollections.getState().load();
+    // Look for a new release shortly after startup, without interrupting.
+    const timer = window.setTimeout(() => void useUpdater.getState().check(true), 4000);
+    return () => window.clearTimeout(timer);
   }, []);
 
   return (
@@ -51,6 +56,7 @@ export default function App() {
       <SettingsDialog />
       <DialogHost />
       <ContextMenu />
+      <UpdateDialog />
     </div>
   );
 }

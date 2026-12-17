@@ -6,6 +6,7 @@ import { useSettings } from "../../stores/settings";
 import { useHistory } from "../../stores/history";
 import { confirmDialog, showError } from "../../stores/dialogs";
 import { Button } from "../ui/Button";
+import { useUpdater } from "../../stores/updater";
 import { errorMessage, ipc, isTauri, type AppInfo } from "../../lib/ipc";
 import { IconButton } from "../ui/IconButton";
 
@@ -82,6 +83,10 @@ function SettingsContent({ onClose }: { onClose: () => void }) {
             <dl className="grid grid-cols-[140px_1fr] gap-y-1.5 text-[12px]">
               <dt className="text-muted">Version</dt>
               <dd>{info.version}</dd>
+              <dt className="text-muted">Updates</dt>
+              <dd>
+                <UpdateCheck />
+              </dd>
               <dt className="text-muted">Tauri</dt>
               <dd>{info.tauriVersion}</dd>
               <dt className="text-muted">Platform</dt>
@@ -186,5 +191,41 @@ function HistorySettings() {
       </div>
       <p className="mt-1 text-[11.5px] text-faint">Passwords, tokens and API keys are never written to history.</p>
     </section>
+  );
+}
+
+function UpdateCheck() {
+  const status = useUpdater((s) => s.status);
+  const check = useUpdater((s) => s.check);
+  const openDialog = useUpdater((s) => s.openDialog);
+  const label: Record<string, string> = {
+    checking: "Checking…",
+    upToDate: "Rustman is up to date.",
+    available: `Version ${"version" in status ? status.version : ""} is available.`,
+    downloading: "Downloading the update…",
+    installing: "Installing the update…",
+  };
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <Button
+        className="h-6 px-2 text-[11.5px]"
+        disabled={status.state === "checking" || status.state === "downloading" || status.state === "installing"}
+        onClick={async () => {
+          await check();
+          const s = useUpdater.getState().status.state;
+          if (s === "available") openDialog();
+        }}
+      >
+        Check for updates
+      </Button>
+      {status.state === "available" && (
+        <Button variant="primary" className="h-6 px-2 text-[11.5px]" onClick={openDialog}>
+          Update
+        </Button>
+      )}
+      <span className={status.state === "error" ? "text-danger" : "text-muted"}>
+        {status.state === "error" ? status.message : (label[status.state] ?? "")}
+      </span>
+    </div>
   );
 }

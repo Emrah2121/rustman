@@ -45,6 +45,7 @@ _Screenshots will be added once the first usable release is available._
 | Collections, nested folders, saved requests, rename / duplicate / delete, drag and drop | ✅ Available |
 | Request history (secrets removed), reopen, delete, clear, can be turned off | ✅ Available |
 | Settings: theme, request timeout, redirects, history | ✅ Available |
+| In-app updates from signed GitHub releases (Update button) | ✅ Available |
 | Environments and `{{variables}}` | 🚧 Planned |
 | Form-data and file uploads | 🚧 Planned |
 | Postman Collection v2.1 import, cURL import/export | 🚧 Planned |
@@ -116,6 +117,18 @@ data directory:
 | Windows | `%APPDATA%\dev.rustman.app` |
 | macOS | `~/Library/Application Support/dev.rustman.app` |
 | Linux | `~/.local/share/dev.rustman.app` |
+
+## Updates
+
+Installed copies of Rustman check the [latest release](https://github.com/Emrah2121/rustman/releases/latest)
+shortly after startup. When a newer version exists an **Update** button appears in the top bar; it
+downloads the installer, verifies its signature against the public key built into the app, installs
+it and restarts. You can also use **Settings → About → Check for updates**. Updates only apply to
+installed copies (the `.msi` / `-setup.exe` installers), not to binaries built locally.
+
+Maintainers publish a release by pushing a version tag (`git tag v0.3.0 && git push origin v0.3.0`)
+after bumping the version in `package.json`, `src-tauri/Cargo.toml` and `src-tauri/tauri.conf.json`.
+The release workflow needs the `TAURI_SIGNING_PRIVATE_KEY` repository secret.
 
 ## Roadmap
 
