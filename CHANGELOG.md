@@ -6,6 +6,28 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-17
+
+### Added
+- `{{variables}}` are shown in blue in the URL, params, headers, authorization and body; undefined
+  ones get a red wavy underline.
+- Hovering a variable opens a small popover to see, change or add its value. Adding a value to a
+  new or existing environment also selects that environment.
+- Keyboard shortcuts: Ctrl+Tab / Ctrl+Shift+Tab (and Ctrl+PageDown / PageUp), Ctrl+1…9, Ctrl+B
+  (sidebar), Ctrl+, (settings), Ctrl+O (import) and Ctrl+/ (a list of all shortcuts, also in the
+  status bar).
+- The APIs section offers importing an OpenAPI / Swagger spec.
+
+### Changed
+- Error messages no longer repeat "invalid input:", and undefined-variable errors explain how to
+  set the value.
+- The Import window and its parsers load only when opened (main bundle 370 KB → 354 KB).
+- Release builds reuse a dependency cache kept warm on `main`.
+
+### Fixed
+- A rendering error in the sidebar, request editor or response viewer is contained to that area
+  instead of blanking the whole window.
+
 ## [0.5.0] - 2026-12-17
 
 ### Added

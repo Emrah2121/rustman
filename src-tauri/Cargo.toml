@@ -1,6 +1,6 @@
 [package]
 name = "rustman"
-version = "0.5.0"
+version = "0.6.0"
 description = "A fast, lightweight, offline-first desktop API client"
 authors = ["Emrah2121"]
 license = "MIT"
