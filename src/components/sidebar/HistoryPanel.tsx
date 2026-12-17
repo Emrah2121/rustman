@@ -59,13 +59,16 @@ export function HistoryPanel() {
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex h-9 shrink-0 items-center px-3">
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-muted">History</span>
-        <IconButton label="Clear history" className="ml-auto" disabled={!entries.length} onClick={onClear}>
-          <Trash2 size={14} />
-        </IconButton>
-      </div>
-      <PanelSearch value={query} onChange={setQuery} placeholder="Search history" />
+      <PanelSearch
+        value={query}
+        onChange={setQuery}
+        placeholder="Filter history"
+        actions={
+          <IconButton label="Clear history" className="h-8 w-8" disabled={!entries.length} onClick={onClear}>
+            <Trash2 size={16} />
+          </IconButton>
+        }
+      />
       {!enabled && (
         <p className="mx-2 mb-2 rounded border border-line bg-surface-2 px-2 py-1.5 text-[11.5px] text-muted">
           History is turned off in Settings. New requests are not recorded.
@@ -82,7 +85,7 @@ export function HistoryPanel() {
         <div className="min-h-0 flex-1 overflow-auto pb-4">
           {groups.map(([day, items]) => (
             <section key={day}>
-              <h3 className="sticky top-0 bg-surface px-3 py-1 text-[11px] font-medium text-faint">{day}</h3>
+              <h3 className="sticky top-0 bg-surface px-4 py-1.5 text-[12px] font-semibold text-muted">{day}</h3>
               {items.map((e) => (
                 <HistoryRow key={e.id} entry={e} onRemove={() => remove(e.id).catch((err) => showError("Could not delete", err))} />
               ))}
@@ -108,11 +111,11 @@ function HistoryRow({ entry, onRemove }: { entry: HistoryEntry; onRemove: () => 
       title={`${entry.method} ${entry.url}\n${new Date(entry.createdAt).toLocaleString()}`}
       onClick={() => void openHistoryEntry(entry.id)}
       onKeyDown={(e) => e.key === "Enter" && void openHistoryEntry(entry.id)}
-      className="group flex items-center gap-2 px-3 py-1 hover:bg-surface-2"
+      className="group mx-2 flex items-center gap-2 rounded-md px-2 py-1 hover:bg-surface-2"
     >
-      <span className={`method-${entry.method} w-11 shrink-0 font-mono text-[9.5px] font-bold`}>{entry.method}</span>
+      <span className={`method-${entry.method} w-11 shrink-0 text-[10px] font-semibold`}>{entry.method}</span>
       <div className="min-w-0 flex-1">
-        <div className="truncate font-mono text-[11.5px]">{entry.url.replace(/^https?:\/\//, "")}</div>
+        <div className="truncate text-[13px]">{entry.url.replace(/^https?:\/\//, "")}</div>
         <div className="flex gap-2 text-[10.5px] text-faint">
           {entry.status !== null ? (
             <span style={{ color: statusColor(entry.status) }}>{entry.status}</span>

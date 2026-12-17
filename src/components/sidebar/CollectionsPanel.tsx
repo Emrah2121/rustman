@@ -1,5 +1,5 @@
 import { memo, useMemo, useState, type DragEvent, type MouseEvent, type ReactNode } from "react";
-import { ChevronRight, Ellipsis, Folder as FolderIcon, FolderOpen, FolderTree, Library, Plus } from "lucide-react";
+import { ChevronRight, Ellipsis, Folder as FolderIcon, FolderOpen, FolderTree, Plus } from "lucide-react";
 import { useCollections } from "../../stores/collections";
 import { useTabs } from "../../stores/tabs";
 import { useContextMenu, type MenuItem } from "../../stores/contextMenu";
@@ -19,21 +19,34 @@ export function CollectionsPanel() {
   const loaded = useCollections((s) => s.loaded);
   const error = useCollections((s) => s.error);
   const [query, setQuery] = useState("");
+  const [listOpen, setListOpen] = useState(true);
 
   const q = query.trim().toLowerCase();
   const visible = useMemo(() => (q ? filterTrees(trees, q) : trees), [trees, q]);
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex h-9 shrink-0 items-center px-3">
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-muted">Collections</span>
-        <IconButton label="New collection" className="ml-auto" onClick={() => void actions.newCollection()}>
-          <Plus size={15} />
-        </IconButton>
-      </div>
-      <PanelSearch value={query} onChange={setQuery} placeholder="Search collections" />
+      <PanelSearch
+        value={query}
+        onChange={setQuery}
+        placeholder="Filter collections"
+        actions={
+          <IconButton label="New collection" className="h-8 w-8" onClick={() => void actions.newCollection()}>
+            <Plus size={17} />
+          </IconButton>
+        }
+      />
+      <button
+        type="button"
+        onClick={() => setListOpen((v) => !v)}
+        aria-expanded={listOpen}
+        className="flex h-8 shrink-0 items-center gap-1.5 px-3 text-left text-[12px] font-semibold tracking-wide uppercase hover:bg-surface-2"
+      >
+        <ChevronRight size={14} className={`text-muted transition-transform ${listOpen ? "rotate-90" : ""}`} />
+        Collections
+      </button>
       {error && <p className="px-3 py-2 text-[12px] text-danger">{error}</p>}
-      {loaded && trees.length === 0 ? (
+      {!listOpen ? null : loaded && trees.length === 0 ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-2 px-6 pb-16 text-center">
           <FolderTree size={28} />
           <p className="text-[13px] font-medium">No collections yet</p>
@@ -135,11 +148,11 @@ function CollectionNode({ tree, forceOpen }: { tree: CollectionTree; forceOpen: 
         onClick={() => toggle(tree.id)}
         onContextMenu={(e) => openMenu(e, menu)}
         menu={menu}
+        onAdd={() => void actions.newRequestIn(tree.id, null)}
         {...drop.handlers}
       >
         <Chevron open={open} />
-        <Library size={14} className="shrink-0 text-muted" />
-        <span className="truncate font-medium">{tree.name}</span>
+        <span className="truncate">{tree.name}</span>
       </Row>
       {open && <Children tree={tree} parentId={null} depth={1} forceOpen={forceOpen} />}
     </div>
@@ -161,7 +174,7 @@ function Children({
   const requests = tree.requests.filter((r) => r.folderId === parentId);
   if (!folders.length && !requests.length) {
     return (
-      <div className="py-1 text-[12px] text-faint" style={{ paddingLeft: 12 + depth * 14 + 18 }}>
+      <div className="py-1 text-[12px] text-faint" style={{ paddingLeft: 16 + depth * 16 + 24 }}>
         {parentId ? "Empty folder" : "Empty collection"}
       </div>
     );
@@ -206,6 +219,7 @@ function FolderNode({
         onClick={() => toggle(folder.id)}
         onContextMenu={(e) => openMenu(e, menu)}
         menu={menu}
+        onAdd={() => void actions.newRequestIn(tree.id, folder.id)}
         {...drop.handlers}
       >
         <Chevron open={open} />
@@ -245,7 +259,7 @@ const RequestNode = memo(function RequestNode({ request, depth }: { request: Req
         title={request.url || request.name}
       >
         <span className="w-[18px]" />
-        <span className={`method-${request.method} w-9 shrink-0 text-right font-mono text-[9.5px] font-bold`}>
+        <span className={`method-${request.method} w-10 shrink-0 text-[10px] font-semibold`}>
           {SHORT_METHOD[request.method] ?? request.method}
         </span>
         <span className="truncate">{request.name}</span>
@@ -255,7 +269,7 @@ const RequestNode = memo(function RequestNode({ request, depth }: { request: Req
 });
 
 function Chevron({ open }: { open: boolean }) {
-  return <ChevronRight size={13} className={`w-[18px] shrink-0 text-faint transition-transform ${open ? "rotate-90" : ""}`} />;
+  return <ChevronRight size={15} className={`w-[18px] shrink-0 text-muted transition-transform ${open ? "rotate-90" : ""}`} />;
 }
 
 interface RowProps {
@@ -263,6 +277,8 @@ interface RowProps {
   active?: boolean;
   dropOver?: boolean;
   menu: MenuItem[];
+  /** Shown as a "+" button on hover (add a request inside this item). */
+  onAdd?: () => void;
   children: ReactNode;
   title?: string;
   draggable?: boolean;
@@ -274,7 +290,7 @@ interface RowProps {
   onDrop?: (e: DragEvent) => void;
 }
 
-function Row({ depth, active, dropOver, menu, children, ...rest }: RowProps) {
+function Row({ depth, active, dropOver, menu, onAdd, children, ...rest }: RowProps) {
   return (
     <div
       {...rest}
@@ -286,21 +302,37 @@ function Row({ depth, active, dropOver, menu, children, ...rest }: RowProps) {
           rest.onClick();
         }
       }}
-      style={{ paddingLeft: 6 + depth * 14 }}
-      className={`group flex h-7 items-center gap-1 pr-1 text-[12.5px] select-none ${
-        active ? "bg-surface-3 text-fg" : "text-fg/90 hover:bg-surface-2"
-      } ${dropOver ? "outline outline-1 -outline-offset-1 outline-focus bg-surface-2" : ""}`}
+      style={{ paddingLeft: 8 + depth * 16 }}
+      className={`group mx-2 flex h-8 items-center gap-1.5 rounded-md pr-1 text-[13.5px] select-none ${
+        active ? "bg-surface-3 text-fg" : "text-fg hover:bg-surface-2"
+      } ${dropOver ? "bg-surface-2 outline outline-1 -outline-offset-1 outline-focus" : ""}`}
     >
       {children}
-      <button
-        type="button"
-        aria-label="More actions"
-        title="More actions"
-        onClick={(e) => openMenu(e, menu)}
-        className="ml-auto flex h-5 w-5 shrink-0 items-center justify-center rounded text-muted opacity-0 hover:bg-surface-3 hover:text-fg group-hover:opacity-100 focus:opacity-100"
-      >
-        <Ellipsis size={14} />
-      </button>
+      <div className="ml-auto flex shrink-0 items-center opacity-0 group-hover:opacity-100 focus-within:opacity-100">
+        {onAdd && (
+          <button
+            type="button"
+            aria-label="Add request"
+            title="Add request"
+            onClick={(e) => {
+              e.stopPropagation();
+              onAdd();
+            }}
+            className="flex h-6 w-6 items-center justify-center rounded text-muted hover:bg-surface-3 hover:text-fg"
+          >
+            <Plus size={16} />
+          </button>
+        )}
+        <button
+          type="button"
+          aria-label="More actions"
+          title="More actions"
+          onClick={(e) => openMenu(e, menu)}
+          className="flex h-6 w-6 items-center justify-center rounded text-muted hover:bg-surface-3 hover:text-fg"
+        >
+          <Ellipsis size={16} />
+        </button>
+      </div>
     </div>
   );
 }

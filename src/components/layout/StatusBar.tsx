@@ -1,24 +1,35 @@
-import { Columns2, Rows2 } from "lucide-react";
+import { Columns2, PanelLeft, Rows2 } from "lucide-react";
 import { useLayout } from "../../stores/layout";
 
 export function StatusBar() {
   const responseLayout = useLayout((s) => s.responseLayout);
-  const toggle = useLayout((s) => s.toggleResponseLayout);
+  const toggleLayout = useLayout((s) => s.toggleResponseLayout);
+  const sidebarOpen = useLayout((s) => s.sidebarOpen);
+  const toggleSidebar = useLayout((s) => s.toggleSidebar);
 
   return (
-    <footer className="flex h-6 shrink-0 items-center gap-3 border-t border-line bg-surface px-3 text-[11px] text-muted">
+    <footer className="flex h-8 shrink-0 items-center gap-2 border-t border-line bg-surface px-2 text-[12.5px] text-muted">
+      <button
+        type="button"
+        onClick={toggleSidebar}
+        title={sidebarOpen ? "Hide sidebar" : "Show sidebar"}
+        aria-label={sidebarOpen ? "Hide sidebar" : "Show sidebar"}
+        className="flex h-6 w-6 items-center justify-center rounded hover:bg-surface-3 hover:text-fg"
+      >
+        <PanelLeft size={15} />
+      </button>
       <span className="flex items-center gap-1.5">
-        <span className="h-1.5 w-1.5 rounded-full bg-[var(--m-get)]" />
+        <span className="h-1.5 w-1.5 rounded-full bg-dot" />
         Local · offline-ready
       </span>
       <div className="ml-auto flex items-center gap-1">
         <button
           type="button"
-          onClick={toggle}
+          onClick={toggleLayout}
           title={responseLayout === "stacked" ? "Show response beside request" : "Show response below request"}
-          className="flex h-5 items-center gap-1 rounded px-1.5 hover:bg-surface-3 hover:text-fg"
+          className="flex h-6 items-center gap-1.5 rounded px-2 hover:bg-surface-3 hover:text-fg"
         >
-          {responseLayout === "stacked" ? <Columns2 size={12} /> : <Rows2 size={12} />}
+          {responseLayout === "stacked" ? <Columns2 size={14} /> : <Rows2 size={14} />}
           {responseLayout === "stacked" ? "Side by side" : "Stacked"}
         </button>
       </div>

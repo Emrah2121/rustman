@@ -1,11 +1,8 @@
-import { Save } from "lucide-react";
 import type { RequestDraft } from "../../types/request";
 import { useTabs } from "../../stores/tabs";
 import { useResponses } from "../../stores/responses";
 import { cancelTab, sendTab } from "../../lib/send";
-import { saveTab } from "../../lib/collectionActions";
 import { paramsFromUrl } from "../../lib/urlParams";
-import { Button } from "../ui/Button";
 import { MethodSelect } from "./MethodSelect";
 
 export const URL_INPUT_ID = "request-url";
@@ -15,8 +12,8 @@ export function UrlBar({ request }: { request: RequestDraft }) {
   const loading = useResponses((s) => s.byTab[request.id]?.status === "loading");
 
   return (
-    <div className="flex shrink-0 items-center gap-2 px-3 py-2">
-      <div className="flex h-8 min-w-0 flex-1 items-stretch rounded border border-line bg-surface focus-within:border-focus">
+    <div className="flex shrink-0 items-center gap-2 px-4 pb-2">
+      <div className="flex h-10 min-w-0 flex-1 items-stretch rounded-md border border-line-strong bg-surface focus-within:border-focus">
         <MethodSelect value={request.method} onChange={(method) => update(request.id, { method })} />
         <input
           id={URL_INPUT_ID}
@@ -31,30 +28,31 @@ export function UrlBar({ request }: { request: RequestDraft }) {
               void sendTab(request.id);
             }
           }}
-          placeholder="Enter a URL, e.g. https://api.example.com/users"
+          placeholder="Enter URL or paste text"
           spellCheck={false}
           autoComplete="off"
-          className="min-w-0 flex-1 bg-transparent px-3 font-mono text-[12.5px] outline-none placeholder:font-sans placeholder:text-faint"
+          className="min-w-0 flex-1 bg-transparent px-3 text-[14px] outline-none placeholder:text-faint"
         />
       </div>
       {loading ? (
-        <Button className="h-8 w-[84px] justify-center" onClick={() => cancelTab(request.id)} title="Cancel the request">
+        <button
+          type="button"
+          onClick={() => cancelTab(request.id)}
+          title="Cancel the request"
+          className="h-10 w-[104px] shrink-0 rounded-md border border-line-strong bg-surface text-[14px] font-semibold hover:bg-surface-2"
+        >
           Cancel
-        </Button>
+        </button>
       ) : (
-        <Button
-          variant="primary"
-          className="h-8 w-[84px] justify-center"
+        <button
+          type="button"
           onClick={() => void sendTab(request.id)}
           title="Send (Ctrl+Enter)"
+          className="h-10 w-[104px] shrink-0 rounded-md bg-primary text-[14px] font-semibold text-primary-fg hover:bg-primary-hover"
         >
           Send
-        </Button>
+        </button>
       )}
-      <Button className="h-8" title="Save (Ctrl+S)" onClick={() => void saveTab(request.id)}>
-        <Save size={14} />
-        Save
-      </Button>
     </div>
   );
 }

@@ -43,10 +43,10 @@ export function KeyValueTable({ rows, onChange, keyPlaceholder = "Key", valuePla
         <col className="w-8" />
       </colgroup>
       <thead>
-        <tr className="text-left text-[11px] uppercase tracking-wide text-faint">
+        <tr className="text-left text-[12.5px] text-muted">
           <th className="border border-line font-medium" />
-          <th className="border border-line px-2 py-1 font-medium">Key</th>
-          <th className="border border-line px-2 py-1 font-medium">Value</th>
+          <th className="border border-line px-2.5 py-1.5 font-semibold">Key</th>
+          <th className="border border-line px-2.5 py-1.5 font-semibold">Value</th>
           <th className="border border-line" />
         </tr>
       </thead>
@@ -77,7 +77,7 @@ interface RowProps {
 }
 
 const Row = memo(function Row({ row, ghost, onUpdate, onRemove, keyPlaceholder, valuePlaceholder }: RowProps) {
-  const cell = "w-full bg-transparent px-2 py-1.5 outline-none placeholder:text-faint focus:bg-surface-2";
+  const cell = "w-full bg-transparent px-2.5 py-2 outline-none placeholder:text-faint focus:bg-surface-2";
   return (
     <tr className={`group ${!ghost && !row.enabled ? "text-faint" : ""}`}>
       <td className="border border-line text-center">
@@ -93,7 +93,7 @@ const Row = memo(function Row({ row, ghost, onUpdate, onRemove, keyPlaceholder, 
       </td>
       <td className="border border-line p-0">
         <input
-          className={`${cell} font-mono text-[12px]`}
+          className={`${cell} text-[13.5px]`}
           value={row.key}
           placeholder={keyPlaceholder}
           spellCheck={false}
@@ -102,7 +102,7 @@ const Row = memo(function Row({ row, ghost, onUpdate, onRemove, keyPlaceholder, 
       </td>
       <td className="border border-line p-0">
         <input
-          className={`${cell} font-mono text-[12px]`}
+          className={`${cell} text-[13.5px]`}
           value={row.value}
           placeholder={valuePlaceholder}
           spellCheck={false}

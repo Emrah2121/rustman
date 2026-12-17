@@ -13,6 +13,7 @@ interface LayoutState {
   editorSize: number;
   settingsOpen: boolean;
   selectSection: (section: SidebarSection) => void;
+  toggleSidebar: () => void;
   setSidebarWidth: (px: number) => void;
   toggleResponseLayout: () => void;
   setEditorSize: (px: number) => void;
@@ -24,17 +25,12 @@ export const useLayout = create<LayoutState>()(
     (set) => ({
       sidebarSection: "collections",
       sidebarOpen: true,
-      sidebarWidth: 280,
+      sidebarWidth: 300,
       responseLayout: "stacked",
       editorSize: 320,
       settingsOpen: false,
-      // Clicking the active section collapses the panel, like most IDEs.
-      selectSection: (section) =>
-        set((s) =>
-          s.sidebarSection === section
-            ? { sidebarOpen: !s.sidebarOpen }
-            : { sidebarSection: section, sidebarOpen: true },
-        ),
+      selectSection: (section) => set({ sidebarSection: section, sidebarOpen: true }),
+      toggleSidebar: () => set((s) => ({ sidebarOpen: !s.sidebarOpen })),
       setSidebarWidth: (sidebarWidth) => set({ sidebarWidth }),
       toggleResponseLayout: () =>
         set((s) => ({

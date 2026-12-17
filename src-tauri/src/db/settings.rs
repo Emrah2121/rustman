@@ -17,7 +17,7 @@ pub struct AppSettings {
 impl Default for AppSettings {
     fn default() -> Self {
         Self {
-            theme: "dark".into(),
+            theme: "light".into(),
             history_enabled: true,
             timeout_ms: crate::http::DEFAULT_TIMEOUT_MS,
             follow_redirects: true,

@@ -6,6 +6,14 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- New interface layout: light theme by default, top search bar for saved requests (Ctrl+K),
+  sidebar sections as tabs above the panel, filter field and hover actions in the collections
+  tree, rounded request tabs with the environment selector beside them, breadcrumb with Save,
+  larger URL bar with a blue Send button, section tabs with content dots and counts.
+- Request body: none / form-data / x-www-form-urlencoded / raw (JSON or Text) options, a code
+  editor with line numbers and undo, and Beautify (changes whitespace only, numbers stay exact).
+
 ## [0.2.0] - 2026-12-17
 
 ### Added

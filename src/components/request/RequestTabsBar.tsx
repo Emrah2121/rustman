@@ -1,12 +1,12 @@
 import { memo } from "react";
-import { Plus, X } from "lucide-react";
+import { ChevronDown, Plus, X } from "lucide-react";
 import { useShallow } from "zustand/react/shallow";
 import { useTabs } from "../../stores/tabs";
 import { isDirty, tabLabel } from "../../lib/request";
 import { closeRequestTab } from "../../lib/send";
 import type { HttpMethod } from "../../types/request";
 
-/** Horizontal list of open request tabs. Re-renders only when labels change. */
+/** Open request tabs, plus the environment selector on the right. */
 export function RequestTabsBar() {
   const tabs = useTabs(
     useShallow((s) => s.tabs.map((t) => `${t.id}\u0000${t.method}\u0000${tabLabel(t)}\u0000${isDirty(t) ? 1 : 0}`)),
@@ -15,8 +15,8 @@ export function RequestTabsBar() {
   const newTab = useTabs((s) => s.newTab);
 
   return (
-    <div className="flex h-9 shrink-0 items-stretch border-b border-line bg-surface" role="tablist" aria-label="Open requests">
-      <div className="flex min-w-0 overflow-x-auto">
+    <div className="flex h-12 shrink-0 items-center gap-2 border-b border-line bg-surface pl-2 pr-3">
+      <div className="flex min-w-0 items-center gap-1 overflow-x-auto py-1" role="tablist" aria-label="Open requests">
         {tabs.map((key) => {
           const [id, method, label, dirty] = key.split("\u0000");
           return (
@@ -29,10 +29,21 @@ export function RequestTabsBar() {
         title="New request (Ctrl+T)"
         aria-label="New request"
         onClick={newTab}
-        className="flex w-9 shrink-0 items-center justify-center text-muted hover:bg-surface-3 hover:text-fg"
+        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted hover:bg-surface-2 hover:text-fg"
       >
-        <Plus size={15} />
+        <Plus size={18} />
       </button>
+      {/* Environments arrive in the next phase; the selector already holds its place. */}
+      <label className="relative ml-auto flex shrink-0 items-center" title="Active environment">
+        <select
+          aria-label="Active environment"
+          defaultValue=""
+          className="h-8 cursor-pointer appearance-none rounded-md bg-transparent pl-3 pr-8 text-[13.5px] text-fg outline-none hover:bg-surface-2"
+        >
+          <option value="">No Environment</option>
+        </select>
+        <ChevronDown size={15} className="pointer-events-none absolute right-2 text-muted" />
+      </label>
     </div>
   );
 }
@@ -51,7 +62,6 @@ const Tab = memo(function Tab({
   active: boolean;
 }) {
   const setActive = useTabs((s) => s.setActive);
-  const closeTab = closeRequestTab;
 
   return (
     <div
@@ -60,34 +70,33 @@ const Tab = memo(function Tab({
       tabIndex={0}
       title={label}
       onClick={() => setActive(id)}
-      onAuxClick={(e) => e.button === 1 && void closeTab(id)}
+      onAuxClick={(e) => e.button === 1 && void closeRequestTab(id)}
       onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && setActive(id)}
-      className={`group relative flex w-48 shrink-0 cursor-pointer items-center gap-2 border-r border-line pl-3 pr-1 ${
-        active ? "bg-bg text-fg" : "text-muted hover:bg-surface-2"
+      className={`group flex h-9 w-52 shrink-0 cursor-pointer items-center gap-2 rounded-md pl-3 pr-1 ${
+        active ? "bg-surface-3 text-fg" : "text-muted hover:bg-surface-2 hover:text-fg"
       }`}
     >
-      {active && <span className="absolute inset-x-0 top-0 h-0.5 bg-accent" />}
-      <span className={`method-${method} shrink-0 font-mono text-[10px] font-semibold`}>{method}</span>
-      <span className="min-w-0 flex-1 truncate text-[12px]">{label}</span>
+      <span className={`method-${method} shrink-0 text-[10.5px] font-semibold`}>{method}</span>
+      <span className="min-w-0 flex-1 truncate text-[13.5px]">{label}</span>
       <button
         type="button"
         aria-label={`Close ${label}`}
         title="Close (Ctrl+W)"
         onClick={(e) => {
           e.stopPropagation();
-          void closeTab(id);
+          void closeRequestTab(id);
         }}
-        className={`group/close flex h-5 w-5 shrink-0 items-center justify-center rounded hover:bg-surface-3 ${
-          active || dirty ? "opacity-70" : "opacity-0 group-hover:opacity-70"
+        className={`group/close flex h-6 w-6 shrink-0 items-center justify-center rounded hover:bg-surface-2 ${
+          active || dirty ? "opacity-80" : "opacity-0 group-hover:opacity-80"
         }`}
       >
         {dirty ? (
           <>
-            <span className="h-2 w-2 rounded-full bg-fg group-hover/close:hidden" aria-label="Unsaved changes" />
-            <X size={13} className="hidden group-hover/close:block" />
+            <span className="h-2 w-2 rounded-full bg-accent group-hover/close:hidden" aria-label="Unsaved changes" />
+            <X size={14} className="hidden group-hover/close:block" />
           </>
         ) : (
-          <X size={13} />
+          <X size={14} />
         )}
       </button>
     </div>

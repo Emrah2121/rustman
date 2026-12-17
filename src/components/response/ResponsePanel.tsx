@@ -26,8 +26,8 @@ export function ResponsePanel() {
         <ResponseView response={state.response} />
       ) : (
         <>
-          <div className="flex h-9 shrink-0 items-center border-b border-line px-3">
-            <span className="text-[12px] font-medium text-muted">Response</span>
+          <div className="flex h-11 shrink-0 items-center border-t border-line px-4">
+            <span className="text-[14px] font-semibold">Response</span>
           </div>
           {!state && (
             <Placeholder icon={<Inbox size={32} />} title="No response yet">
@@ -90,8 +90,8 @@ function ResponseView({ response }: { response: HttpResponseData }) {
         onChange={setSection}
         items={[
           { id: "body", label: "Body" },
-          { id: "headers", label: "Headers", badge: response.headers.length },
-          { id: "cookies", label: "Cookies", badge: response.cookies.length },
+          { id: "headers", label: "Headers", count: response.headers.length },
+          { id: "cookies", label: "Cookies", count: response.cookies.length },
         ]}
         right={
           <div className="flex items-center gap-3 text-[12px]">

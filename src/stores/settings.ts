@@ -4,7 +4,7 @@ import { ipc, isTauri, toIpcError } from "../lib/ipc";
 import { useTheme } from "./theme";
 
 export const DEFAULT_SETTINGS: AppSettings = {
-  theme: "dark",
+  theme: "light",
   historyEnabled: true,
   timeoutMs: 30_000,
   followRedirects: true,

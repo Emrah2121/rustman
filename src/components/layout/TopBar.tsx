@@ -1,10 +1,11 @@
-import { ChevronDown, HardDrive, Moon, Settings, Sun } from "lucide-react";
+import { HardDrive, Moon, Settings, Sun } from "lucide-react";
 import { useTheme } from "../../stores/theme";
 import { useSettings } from "../../stores/settings";
-import { UpdateButton } from "./UpdateDialog";
 import { useLayout } from "../../stores/layout";
+import { UpdateButton } from "./UpdateDialog";
 import { IconButton } from "../ui/IconButton";
 import { Logo, Wordmark } from "./Logo";
+import { QuickSearch } from "./QuickSearch";
 
 export function TopBar() {
   const theme = useTheme((s) => s.theme);
@@ -13,41 +14,31 @@ export function TopBar() {
   const openSettings = useLayout((s) => s.setSettingsOpen);
 
   return (
-    <header className="flex h-10 shrink-0 items-center gap-3 border-b border-line bg-surface px-3">
-      <div className="flex items-center gap-2">
-        <Logo />
-        <Wordmark />
+    <header className="grid h-12 shrink-0 grid-cols-[1fr_minmax(240px,400px)_1fr] items-center gap-4 border-b border-line bg-surface px-3">
+      <div className="flex min-w-0 items-center gap-3">
+        <div className="flex items-center gap-2">
+          <Logo />
+          <Wordmark />
+        </div>
+        {/* Only the local workspace exists for now. */}
+        <span
+          title="Workspace stored on this computer"
+          className="flex h-8 items-center gap-1.5 rounded-md px-2 text-[13.5px] font-medium text-fg"
+        >
+          <HardDrive size={15} className="text-muted" />
+          Local workspace
+        </span>
       </div>
 
-      <div className="h-4 w-px bg-line" />
+      <QuickSearch />
 
-      {/* Only the local workspace exists for now; it is shown as a selector so
-          additional workspaces can be added without changing the layout. */}
-      <button
-        type="button"
-        title="Workspace"
-        className="flex h-7 items-center gap-1.5 rounded px-2 text-muted hover:bg-surface-3 hover:text-fg"
-      >
-        <HardDrive size={14} />
-        <span>Local workspace</span>
-        <ChevronDown size={13} className="opacity-60" />
-      </button>
-
-      <div className="ml-auto flex items-center gap-1">
-        <select
-          className="field h-7 w-44 cursor-pointer text-muted"
-          aria-label="Active environment"
-          title="Active environment"
-          defaultValue=""
-        >
-          <option value="">No environment</option>
-        </select>
+      <div className="flex items-center justify-end gap-1.5">
         <UpdateButton />
-        <IconButton label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"} onClick={toggleTheme}>
-          {theme === "dark" ? <Sun size={15} /> : <Moon size={15} />}
+        <IconButton label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"} onClick={toggleTheme} className="h-8 w-8">
+          {theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
         </IconButton>
-        <IconButton label="Settings" onClick={() => openSettings(true)}>
-          <Settings size={15} />
+        <IconButton label="Settings" onClick={() => openSettings(true)} className="h-8 w-8">
+          <Settings size={17} />
         </IconButton>
       </div>
     </header>

@@ -11,7 +11,7 @@ import { TopBar } from "./components/layout/TopBar";
 import { StatusBar } from "./components/layout/StatusBar";
 import { Workspace } from "./components/layout/Workspace";
 import { SettingsDialog } from "./components/layout/SettingsDialog";
-import { SidebarPanel, SidebarRail } from "./components/sidebar/Sidebar";
+import { SidebarPanel } from "./components/sidebar/Sidebar";
 import { SplitPane } from "./components/ui/SplitPane";
 
 const sidebarPanel = <SidebarPanel />;
@@ -35,7 +35,6 @@ export default function App() {
     <div className="flex h-full flex-col">
       <TopBar />
       <div className="flex min-h-0 flex-1">
-        <SidebarRail />
         {sidebarOpen ? (
           <SplitPane
             className="flex-1"

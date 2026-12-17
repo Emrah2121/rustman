@@ -28,6 +28,8 @@ export function handleShortcut(e: KeyboardEvent): boolean {
     void closeRequestTab(tabs.activeId);
   } else if (!e.shiftKey && key === "l") {
     focusUrlInput();
+  } else if (!e.shiftKey && key === "k") {
+    document.getElementById("quick-search")?.focus();
   } else if (!e.shiftKey && key === "s") {
     void saveTab(tabs.activeId);
   } else if (!e.shiftKey && (key === "p" || key === "r")) {

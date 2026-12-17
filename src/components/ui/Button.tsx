@@ -3,8 +3,8 @@ import type { ButtonHTMLAttributes } from "react";
 type Variant = "primary" | "secondary" | "ghost";
 
 const VARIANTS: Record<Variant, string> = {
-  primary: "bg-accent text-accent-fg hover:bg-accent-hover font-medium",
-  secondary: "border border-line bg-surface-2 hover:bg-surface-3",
+  primary: "bg-primary text-primary-fg hover:bg-primary-hover font-semibold",
+  secondary: "border border-line bg-surface hover:bg-surface-2",
   ghost: "text-muted hover:bg-surface-3 hover:text-fg",
 };
 
@@ -16,7 +16,7 @@ export function Button({ variant = "secondary", className = "", type = "button",
   return (
     <button
       type={type}
-      className={`inline-flex h-7 items-center gap-1.5 rounded px-3 text-[13px] disabled:cursor-not-allowed disabled:opacity-45 ${VARIANTS[variant]} ${className}`}
+      className={`inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-[13px] disabled:cursor-not-allowed disabled:opacity-45 ${VARIANTS[variant]} ${className}`}
       {...rest}
     />
   );
