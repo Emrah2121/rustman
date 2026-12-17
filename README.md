@@ -49,8 +49,8 @@ _Screenshots will be added once the first usable release is available._
 | In-app updates from signed GitHub releases (Update button) | ✅ Available |
 | Environments and `{{variables}}`, dynamic values (`{{$guid}}`, `{{$timestamp}}`, …) | ✅ Available |
 | Secrets (auth passwords, tokens, secret variables) kept in the OS credential store | ✅ Available |
-| cURL import (Import button or paste into the URL bar) and export | ✅ Available |
-| Postman Collection v2.1 import | 🚧 Planned |
+| Import: cURL, Postman Collection v2.0/v2.1 and environments, OpenAPI 3 / Swagger 2 (JSON, YAML); paste, drop or pick files/folders | ✅ Available |
+| cURL export ("Code") | ✅ Available |
 
 ## Technology
 
@@ -153,7 +153,7 @@ The release workflow needs the `TAURI_SIGNING_PRIVATE_KEY` repository secret.
 3. **Persistence** — SQLite with migrations, collections, saved requests, history ✅
 4. **Advanced** — authorization, environments, form-data, file uploads, cURL import/export,
    secrets in the OS credential store ✅
-5. **Polish** — keyboard shortcuts, command palette, Postman v2.1 import, performance work, benchmarks
+5. **Polish** — keyboard shortcuts, command palette, performance work, benchmarks
 6. **Release** — signed installers for Windows, Linux and macOS via GitHub Releases
 
 ## Contributing

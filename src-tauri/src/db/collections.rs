@@ -504,3 +504,166 @@ pub async fn update_request_data(pool: &SqlitePool, id: &str, data: &RequestData
         .await?;
     expect_changed(r, "The request")
 }
+
+// ---------------------------------------------------------------- import
+
+/// Upper bound on folders + requests in one imported collection.
+pub const MAX_IMPORT_ITEMS: usize = 20_000;
+/// Folder nesting limit for imports.
+pub const MAX_IMPORT_DEPTH: usize = 32;
+
+/// A collection parsed from an external format (Postman, OpenAPI, …).
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ImportCollection {
+    pub name: String,
+    #[serde(default)]
+    pub description: String,
+    #[serde(default)]
+    pub items: Vec<ImportItem>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(tag = "kind", rename_all = "lowercase")]
+pub enum ImportItem {
+    Folder {
+        name: String,
+        #[serde(default)]
+        items: Vec<ImportItem>,
+    },
+    Request {
+        name: String,
+        method: String,
+        url: String,
+        #[serde(default)]
+        data: Box<RequestData>,
+    },
+}
+
+/// Like [`clean_name`], but never fails: imported names are trimmed, cut to
+/// the length limit, and empty names get a fallback.
+fn import_name(name: &str, fallback: &str) -> String {
+    let name = name.trim();
+    if name.is_empty() {
+        return fallback.to_string();
+    }
+    name.chars().take(super::models::MAX_NAME_LEN).collect()
+}
+
+/// Counts items and checks the nesting depth before anything is written.
+fn check_import(items: &[ImportItem], depth: usize, count: &mut usize) -> AppResult<()> {
+    if depth > MAX_IMPORT_DEPTH {
+        return Err(AppError::InvalidInput(format!(
+            "Folders are nested deeper than {MAX_IMPORT_DEPTH} levels."
+        )));
+    }
+    for item in items {
+        *count += 1;
+        if *count > MAX_IMPORT_ITEMS {
+            return Err(AppError::InvalidInput(format!(
+                "The collection has more than {MAX_IMPORT_ITEMS} folders and requests."
+            )));
+        }
+        match item {
+            ImportItem::Folder { items, .. } => check_import(items, depth + 1, count)?,
+            ImportItem::Request { data, .. } => data.validate()?,
+        }
+    }
+    Ok(())
+}
+
+/// Creates a collection with all of its folders and requests in one
+/// transaction: either everything is imported or nothing. Returns the new
+/// collection and the id and data of every created request, so the caller
+/// can move secrets to the credential store. `strip` is applied to request
+/// data before it is written (e.g. to remove secrets).
+pub async fn import_collection(
+    pool: &SqlitePool,
+    input: &ImportCollection,
+    strip: impl Fn(&RequestData) -> RequestData,
+) -> AppResult<(Collection, Vec<(String, RequestData)>)> {
+    let mut count = 0;
+    check_import(&input.items, 0, &mut count)?;
+
+    let now = now_ms();
+    let collection = Collection {
+        id: new_id(),
+        name: import_name(&input.name, "Imported collection"),
+        description: input.description.clone(),
+        created_at: now,
+        updated_at: now,
+    };
+    let mut tx = pool.begin().await?;
+    sqlx::query(
+        "INSERT INTO collections (id, name, description, created_at, updated_at) VALUES (?, ?, ?, ?, ?)",
+    )
+    .bind(&collection.id)
+    .bind(&collection.name)
+    .bind(&collection.description)
+    .bind(now)
+    .bind(now)
+    .execute(&mut *tx)
+    .await?;
+
+    let mut created = Vec::new();
+    // Depth-first with an explicit stack: (parent folder, items).
+    let mut stack: Vec<(Option<String>, &[ImportItem])> = vec![(None, &input.items)];
+    // Keeps creation order stable inside each parent.
+    let mut tick = now;
+    while let Some((parent, items)) = stack.pop() {
+        let mut sort_order = 0i64;
+        for item in items {
+            tick += 1;
+            match item {
+                ImportItem::Folder { name, items } => {
+                    let id = new_id();
+                    sqlx::query(
+                        "INSERT INTO folders (id, collection_id, parent_id, name, created_at, updated_at)
+                         VALUES (?, ?, ?, ?, ?, ?)",
+                    )
+                    .bind(&id)
+                    .bind(&collection.id)
+                    .bind(&parent)
+                    .bind(import_name(name, "Folder"))
+                    .bind(tick)
+                    .bind(tick)
+                    .execute(&mut *tx)
+                    .await?;
+                    stack.push((Some(id), items));
+                }
+                ImportItem::Request {
+                    name,
+                    method,
+                    url,
+                    data,
+                } => {
+                    let id = new_id();
+                    let method = clean_method(method).unwrap_or_else(|_| "GET".into());
+                    let stored = serde_json::to_string(&strip(data)).map_err(|e| {
+                        AppError::Database(format!("could not encode request: {e}"))
+                    })?;
+                    sqlx::query(
+                        "INSERT INTO requests (id, collection_id, folder_id, name, method, url, data, created_at, updated_at, sort_order)
+                         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    )
+                    .bind(&id)
+                    .bind(&collection.id)
+                    .bind(&parent)
+                    .bind(import_name(name, "Request"))
+                    .bind(&method)
+                    .bind(url)
+                    .bind(stored)
+                    .bind(tick)
+                    .bind(tick)
+                    .bind(sort_order)
+                    .execute(&mut *tx)
+                    .await?;
+                    sort_order += 1;
+                    created.push((id, (**data).clone()));
+                }
+            }
+        }
+    }
+    tx.commit().await?;
+    Ok((collection, created))
+}

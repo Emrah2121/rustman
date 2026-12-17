@@ -4,8 +4,7 @@ import { useCollections } from "../../stores/collections";
 import { useTabs } from "../../stores/tabs";
 import { ipc, toIpcError } from "../../lib/ipc";
 import { saveTabAs } from "../../lib/collectionActions";
-import { parseCurl } from "../../lib/curl";
-import { draftFromSpec } from "../../lib/requestData";
+import { ImportPanel } from "../import/ImportPanel";
 import { tabLabel } from "../../lib/request";
 import { Button } from "./Button";
 
@@ -37,7 +36,7 @@ export function DialogHost() {
         cancel();
       }}
       onClick={(e) => e.target === ref.current && cancel()}
-      className={`m-auto ${current?.kind === "import" || current?.kind === "code" ? "w-[640px]" : "w-[440px]"} max-w-[90vw] rounded-md border border-line bg-surface p-0 text-fg shadow-2xl backdrop:bg-black/50`}
+      className={`m-auto ${current?.kind === "import" ? "w-[880px]" : current?.kind === "code" ? "w-[640px]" : "w-[440px]"} max-w-[90vw] rounded-md border border-line bg-surface p-0 text-fg shadow-2xl backdrop:bg-black/50`}
     >
       {current?.kind === "confirm" && (
         <Frame title={current.title}>
@@ -61,7 +60,7 @@ export function DialogHost() {
       {current?.kind === "save" && (
         <SaveBody key={current.tabId} tabId={current.tabId} onDone={(v) => finish(current, v)} />
       )}
-      {current?.kind === "import" && <ImportBody onDone={(v) => finish(current, v)} />}
+      {current?.kind === "import" && <ImportPanel onClose={() => finish(current, true)} />}
       {current?.kind === "code" && (
         <CodeBody key={current.code} title={current.title} code={current.code} onDone={() => finish(current, true)} />
       )}
@@ -112,46 +111,6 @@ function PromptBody({
         <Button onClick={() => onDone(null)}>Cancel</Button>
         <Button type="submit" variant="primary" disabled={!value.trim()}>
           {dialog.confirmLabel}
-        </Button>
-      </Actions>
-    </Frame>
-  );
-}
-
-function ImportBody({ onDone }: { onDone: (done: boolean) => void }) {
-  const [text, setText] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const submit = () => {
-    try {
-      const draft = draftFromSpec(parseCurl(text));
-      useTabs.getState().openDraft(draft);
-      onDone(true);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
-    }
-  };
-  return (
-    <Frame title="Import cURL" onSubmit={submit}>
-      <label className="block text-[12px] text-muted">
-        Paste a cURL command. It opens in a new tab; nothing is sent until you click Send.
-        <textarea
-          autoFocus
-          value={text}
-          onChange={(e) => {
-            setText(e.target.value);
-            setError(null);
-          }}
-          spellCheck={false}
-          rows={10}
-          placeholder={"curl https://api.example.com/users \\\n  -H 'Accept: application/json'"}
-          className="field mt-1 block h-auto w-full resize-y py-2 font-mono text-[12.5px] leading-relaxed"
-        />
-      </label>
-      {error && <p className="text-[12px] text-danger">{error}</p>}
-      <Actions>
-        <Button onClick={() => onDone(false)}>Cancel</Button>
-        <Button type="submit" variant="primary" disabled={!text.trim()}>
-          Import
         </Button>
       </Actions>
     </Frame>

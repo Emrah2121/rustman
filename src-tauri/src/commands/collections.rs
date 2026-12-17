@@ -151,3 +151,25 @@ pub async fn delete_request(
     vault::delete_request_secrets(&secrets, &id);
     Ok(())
 }
+
+/// Imports a parsed collection. Secrets in requests go to the credential store.
+#[tauri::command]
+pub async fn import_collection(
+    db: State<'_, Db>,
+    secrets: State<'_, Secrets>,
+    collection: repo::ImportCollection,
+) -> AppResult<Collection> {
+    let (created, requests) =
+        repo::import_collection(&db.0, &collection, vault::without_request_secrets).await?;
+    for (id, data) in &requests {
+        if let Err(e) = vault::store_request_secrets(&secrets, id, data) {
+            // Do not leave a collection whose credentials silently went missing.
+            let _ = repo::delete_collection(&db.0, &created.id).await;
+            requests
+                .iter()
+                .for_each(|(rid, _)| vault::delete_request_secrets(&secrets, rid));
+            return Err(e);
+        }
+    }
+    Ok(created)
+}

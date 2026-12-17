@@ -70,6 +70,7 @@ pub fn run() {
             commands::collections::duplicate_request,
             commands::collections::move_request,
             commands::collections::delete_request,
+            commands::collections::import_collection,
             commands::history::list_history,
             commands::history::get_history_request,
             commands::history::delete_history_entry,

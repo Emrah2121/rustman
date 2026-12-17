@@ -390,3 +390,77 @@ async fn migration_orders_existing_requests_by_creation_time() {
     let tree = &collections::list_tree(&pool).await.unwrap()[0];
     assert_eq!(names(tree, None), ["c", "a", "b"]);
 }
+
+#[tokio::test]
+async fn imports_nested_collections_in_order() {
+    use collections::{ImportCollection, ImportItem};
+    let pool = open_in_memory().await.unwrap();
+    let req = |name: &str, method: &str| ImportItem::Request {
+        name: name.into(),
+        method: method.into(),
+        url: format!("https://api.test/{name}"),
+        data: Box::default(),
+    };
+    let input = ImportCollection {
+        name: "  Petstore ".into(),
+        description: "Imported".into(),
+        items: vec![
+            req("z-first", "get"),
+            ImportItem::Folder {
+                name: "Pets".into(),
+                items: vec![
+                    req("b", "POST"),
+                    ImportItem::Folder {
+                        name: "".into(),
+                        items: vec![req("deep", "not a method!")],
+                    },
+                    req("a", "DELETE"),
+                ],
+            },
+            req("y-second", "PUT"),
+        ],
+    };
+    let (col, created) = collections::import_collection(&pool, &input, |d| d.clone())
+        .await
+        .unwrap();
+    assert_eq!(col.name, "Petstore");
+    assert_eq!(created.len(), 5);
+
+    let tree = &collections::list_tree(&pool).await.unwrap()[0];
+    assert_eq!(names(tree, None), ["z-first", "y-second"]);
+    let pets = tree.folders.iter().find(|f| f.name == "Pets").unwrap();
+    assert_eq!(names(tree, Some(&pets.id)), ["b", "a"]);
+    let unnamed = tree
+        .folders
+        .iter()
+        .find(|f| f.parent_id.as_deref() == Some(&pets.id))
+        .unwrap();
+    assert_eq!(unnamed.name, "Folder");
+    let deep = tree.requests.iter().find(|r| r.name == "deep").unwrap();
+    assert_eq!(deep.method, "GET"); // invalid method falls back to GET
+    let first = tree.requests.iter().find(|r| r.name == "z-first").unwrap();
+    assert_eq!(first.method, "GET");
+}
+
+#[tokio::test]
+async fn rejects_invalid_imports_without_writing() {
+    use collections::{ImportCollection, ImportItem};
+    let pool = open_in_memory().await.unwrap();
+    let mut data = RequestData::default();
+    data.body.mode = "bogus".into();
+    let input = ImportCollection {
+        name: "Bad".into(),
+        description: String::new(),
+        items: vec![ImportItem::Request {
+            name: "r".into(),
+            method: "GET".into(),
+            url: String::new(),
+            data: Box::new(data),
+        }],
+    };
+    assert!(matches!(
+        collections::import_collection(&pool, &input, |d| d.clone()).await,
+        Err(AppError::InvalidInput(_))
+    ));
+    assert!(collections::list_tree(&pool).await.unwrap().is_empty());
+}

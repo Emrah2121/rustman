@@ -4,6 +4,7 @@
  */
 import { invoke } from "@tauri-apps/api/core";
 import type { HttpRequestSpec, HttpResponseData } from "../types/response";
+import type { ImportCollection } from "./importers/types";
 import type {
   AppSettings,
   CollectionTree,
@@ -82,6 +83,9 @@ export const ipc = {
   moveRequest: (id: string, collectionId: string, folderId: string | null, beforeId: string | null = null) =>
     invoke<void>("move_request", { id, collectionId, folderId, beforeId }),
   deleteRequest: (id: string) => invoke<void>("delete_request", { id }),
+  /** Creates a collection with all its folders and requests in one transaction. */
+  importCollection: (collection: ImportCollection) =>
+    invoke<{ id: string; name: string }>("import_collection", { collection }),
 
   listHistory: (before: number | null, limit = 100) => invoke<HistoryEntry[]>("list_history", { before, limit }),
   getHistoryRequest: (id: number) => invoke<HttpRequestSpec>("get_history_request", { id }),

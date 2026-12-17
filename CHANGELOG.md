@@ -6,6 +6,17 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- New Import window: paste text, drop files anywhere on it, or select files or whole folders.
+  Supports cURL, Postman Collection v2.0/v2.1 (folders, auth inheritance, bodies, path and
+  collection variables), Postman environments, and OpenAPI 3 / Swagger 2 in JSON or YAML (one
+  request per operation, grouped by tag, `{{baseUrl}}` and example bodies). Collections are
+  written in one transaction; secrets go to the OS credential store. Imported scripts are never
+  run.
+
+### Fixed
+- The top bar no longer clips the logo or overlaps the search field in narrow windows.
+
 ## [0.4.0] - 2026-12-17
 
 ### Added

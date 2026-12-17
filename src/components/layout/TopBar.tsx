@@ -16,15 +16,15 @@ export function TopBar() {
 
   return (
     <header className="grid h-12 shrink-0 grid-cols-[minmax(0,1fr)_minmax(240px,400px)_minmax(0,1fr)] items-center gap-4 border-b border-line bg-surface px-3">
-      <div className="flex min-w-0 items-center gap-3 overflow-hidden">
-        <div className="flex items-center gap-2">
+      <div className="flex min-w-0 items-center gap-3">
+        <div className="flex shrink-0 items-center gap-2">
           <Logo />
           <Wordmark />
         </div>
         {/* Only the local workspace exists for now. */}
         <span
           title="Workspace stored on this computer"
-          className="hidden h-8 items-center gap-1.5 whitespace-nowrap rounded-md px-2 lg:flex text-[13.5px] font-medium text-fg"
+          className="hidden h-8 items-center gap-1.5 whitespace-nowrap rounded-md px-2 text-[13.5px] font-medium text-fg xl:flex"
         >
           <HardDrive size={15} className="text-muted" />
           Local workspace
@@ -32,11 +32,12 @@ export function TopBar() {
         <button
           type="button"
           onClick={() => void importDialog()}
-          title="Import a cURL command"
+          title="Import cURL, Postman or OpenAPI"
           className="flex h-8 shrink-0 items-center gap-1.5 rounded-md border border-line px-2.5 text-[13px] hover:bg-surface-2"
         >
           <Import size={15} />
-          Import
+          {/* Icon only in narrow windows, so it never runs into the search field. */}
+          <span className="hidden lg:inline">Import</span>
         </button>
       </div>
 
