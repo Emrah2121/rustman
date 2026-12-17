@@ -6,6 +6,8 @@ export interface KeyValue {
   key: string;
   value: string;
   enabled: boolean;
+  /** Form-data only: a "file" row sends the file at the path in `value`. */
+  type?: "text" | "file";
 }
 
 export type AuthType = "none" | "basic" | "bearer" | "apikey";
@@ -17,7 +19,7 @@ export interface RequestAuth {
   apiKey: { key: string; value: string; addTo: "header" | "query" };
 }
 
-export type BodyMode = "none" | "json" | "text" | "form-urlencoded" | "form-data";
+export type BodyMode = "none" | "json" | "text" | "form-urlencoded" | "form-data" | "binary";
 
 export interface RequestBody {
   mode: BodyMode;
@@ -25,6 +27,8 @@ export interface RequestBody {
   raw: string;
   /** Used by the `form-urlencoded` and `form-data` modes. */
   form: KeyValue[];
+  /** Used by the `binary` mode: path of the file sent as the body. */
+  binaryPath: string;
 }
 
 /** An editable request open in a tab. */

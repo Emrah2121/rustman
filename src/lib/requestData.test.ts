@@ -14,7 +14,7 @@ const saved: SavedRequest = {
     params: [{ id: "p1", key: "page", value: "2", enabled: true }],
     headers: [{ id: "", key: "Accept", value: "application/json", enabled: true }],
     auth: { type: "bearer", basic: { username: "", password: "" }, bearer: { token: "t" }, apiKey: { key: "", value: "", addTo: "header" } },
-    body: { mode: "json", raw: '{"a":1}', form: [] },
+    body: { mode: "json", raw: '{"a":1}', form: [], binaryPath: "" },
     description: "desc",
   },
   updatedAt: 1,

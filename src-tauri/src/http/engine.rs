@@ -28,7 +28,7 @@ pub fn normalize_url(raw: &str) -> AppResult<Url> {
             .unwrap_or("")
             .to_string();
         return Err(AppError::InvalidInput(format!(
-            "The URL uses the variable {{{{{name}}}}}, but environments are not available yet."
+            "The URL contains the unresolved variable {{{{{name}}}}}."
         )));
     }
     let with_scheme = if raw.contains("://") {
@@ -71,6 +71,57 @@ fn build_headers(rows: &[KeyValue]) -> AppResult<HeaderMap> {
     Ok(map)
 }
 
+/// Content type for an uploaded file, from its extension.
+pub fn guess_mime(path: &std::path::Path) -> &'static str {
+    let ext = path
+        .extension()
+        .and_then(|e| e.to_str())
+        .unwrap_or("")
+        .to_ascii_lowercase();
+    match ext.as_str() {
+        "json" => "application/json",
+        "xml" => "application/xml",
+        "txt" | "log" => "text/plain",
+        "csv" => "text/csv",
+        "html" | "htm" => "text/html",
+        "css" => "text/css",
+        "js" | "mjs" => "text/javascript",
+        "yaml" | "yml" => "application/yaml",
+        "pdf" => "application/pdf",
+        "zip" => "application/zip",
+        "gz" => "application/gzip",
+        "png" => "image/png",
+        "jpg" | "jpeg" => "image/jpeg",
+        "gif" => "image/gif",
+        "webp" => "image/webp",
+        "svg" => "image/svg+xml",
+        "mp3" => "audio/mpeg",
+        "mp4" => "video/mp4",
+        _ => "application/octet-stream",
+    }
+}
+
+/// Opens a file to upload and returns it as a streaming body with its length,
+/// so large files are never loaded into memory.
+fn file_body(raw_path: &str) -> AppResult<(reqwest::Body, u64, std::path::PathBuf)> {
+    let path = std::path::PathBuf::from(raw_path.trim());
+    if raw_path.trim().is_empty() {
+        return Err(AppError::InvalidInput("Choose a file to upload.".into()));
+    }
+    let file = std::fs::File::open(&path).map_err(|e| {
+        AppError::InvalidInput(format!("Cannot read file \"{}\": {e}.", path.display()))
+    })?;
+    let meta = file.metadata()?;
+    if !meta.is_file() {
+        return Err(AppError::InvalidInput(format!(
+            "\"{}\" is not a file.",
+            path.display()
+        )));
+    }
+    let stream = tokio_util::io::ReaderStream::new(tokio::fs::File::from_std(file));
+    Ok((reqwest::Body::wrap_stream(stream), meta.len(), path))
+}
+
 /// Builds a request without sending it. Kept separate so request construction
 /// can be tested without network access.
 pub fn build_request(
@@ -97,6 +148,7 @@ pub fn build_request(
         Body::Json { .. } => Some("application/json"),
         Body::Text { .. } => Some("text/plain; charset=utf-8"),
         Body::FormUrlencoded { .. } => Some("application/x-www-form-urlencoded"),
+        Body::Binary { path } => Some(guess_mime(std::path::Path::new(path.trim()))),
         _ => None,
     };
     if let Some(ct) = default_content_type {
@@ -148,9 +200,27 @@ pub fn build_request(
         Body::FormData { fields } => {
             let mut form = reqwest::multipart::Form::new();
             for f in fields.iter().filter(|f| f.is_active()) {
-                form = form.text(f.key.clone(), f.value.clone());
+                form = match f.kind {
+                    FieldKind::Text => form.text(f.key.clone(), f.value.clone()),
+                    FieldKind::File => {
+                        let (body, len, path) = file_body(&f.value)?;
+                        let name = path
+                            .file_name()
+                            .map(|n| n.to_string_lossy().into_owned())
+                            .unwrap_or_else(|| "file".into());
+                        let part = reqwest::multipart::Part::stream_with_length(body, len)
+                            .file_name(name)
+                            .mime_str(guess_mime(&path))
+                            .map_err(|e| AppError::InvalidInput(e.to_string()))?;
+                        form.part(f.key.clone(), part)
+                    }
+                };
             }
             req.multipart(form)
+        }
+        Body::Binary { path } => {
+            let (body, len, _) = file_body(path)?;
+            req.header(reqwest::header::CONTENT_LENGTH, len).body(body)
         }
     };
 
@@ -159,6 +229,15 @@ pub fn build_request(
 
 /// Sends the request and reads the response.
 pub async fn execute(clients: &HttpClients, spec: &HttpRequestSpec) -> AppResult<HttpResponseData> {
+    execute_with_body(clients, spec).await.map(|(data, _)| data)
+}
+
+/// Like [`execute`], but also returns the raw (decoded) body bytes, e.g. for
+/// saving the response to a file.
+pub async fn execute_with_body(
+    clients: &HttpClients,
+    spec: &HttpRequestSpec,
+) -> AppResult<(HttpResponseData, Vec<u8>)> {
     let client = clients.get(spec.options.follow_redirects)?;
     let request = build_request(client, spec)?;
 
@@ -208,12 +287,13 @@ pub async fn execute(clients: &HttpClients, spec: &HttpRequestSpec) -> AppResult
     drop(response);
     let total_ms = elapsed_ms(started);
 
-    Ok(HttpResponseData {
+    let data = HttpResponseData {
+        id: String::new(),
         status: status.as_u16(),
         status_text: status.canonical_reason().unwrap_or("").to_string(),
         http_version,
         url: final_url,
-        body: classify_body(body, content_type.as_deref(), truncated),
+        body: classify_body(&body, content_type.as_deref(), truncated),
         content_type,
         headers,
         cookies,
@@ -225,7 +305,8 @@ pub async fn execute(clients: &HttpClients, spec: &HttpRequestSpec) -> AppResult
             headers_bytes,
             body_bytes,
         },
-    })
+    };
+    Ok((data, body))
 }
 
 fn elapsed_ms(since: Instant) -> f64 {
@@ -234,7 +315,7 @@ fn elapsed_ms(since: Instant) -> f64 {
 
 /// Decides whether a body can be shown as text and in which language.
 pub(crate) fn classify_body(
-    bytes: Vec<u8>,
+    bytes: &[u8],
     content_type: Option<&str>,
     truncated: bool,
 ) -> ResponseBody {
@@ -259,9 +340,9 @@ pub(crate) fn classify_body(
     if declared_binary || (!declared_text && looks_binary) {
         return ResponseBody::Binary { truncated };
     }
-    let text = match String::from_utf8(bytes) {
-        Ok(text) => text,
-        Err(e) if declared_text => String::from_utf8_lossy(e.as_bytes()).into_owned(),
+    let text = match std::str::from_utf8(bytes) {
+        Ok(text) => text.to_string(),
+        Err(_) if declared_text => String::from_utf8_lossy(bytes).into_owned(),
         Err(_) => return ResponseBody::Binary { truncated },
     };
 
@@ -509,11 +590,11 @@ mod tests {
     #[test]
     fn classifies_bodies() {
         assert_eq!(
-            classify_body(vec![], Some("application/json"), false),
+            classify_body(&[], Some("application/json"), false),
             ResponseBody::Empty
         );
         match classify_body(
-            br#"{"a":1}"#.to_vec(),
+            br#"{"a":1}"#,
             Some("application/json; charset=utf-8"),
             false,
         ) {
@@ -526,14 +607,14 @@ mod tests {
             other => panic!("{other:?}"),
         }
         assert_eq!(
-            classify_body(vec![0x89, b'P', b'N', b'G', 0, 1], Some("image/png"), false),
+            classify_body(&[0x89, b'P', b'N', b'G', 0, 1], Some("image/png"), false),
             ResponseBody::Binary { truncated: false }
         );
         assert_eq!(
-            classify_body(vec![1, 0, 2], None, false),
+            classify_body(&[1, 0, 2], None, false),
             ResponseBody::Binary { truncated: false }
         );
-        match classify_body(b"<html></html>".to_vec(), None, false) {
+        match classify_body(b"<html></html>", None, false) {
             ResponseBody::Text { language, .. } => assert_eq!(language, BodyLanguage::Html),
             other => panic!("{other:?}"),
         }

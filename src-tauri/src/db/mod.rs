@@ -3,6 +3,7 @@
 //! All queries use bind parameters; no SQL is built from user input.
 
 pub mod collections;
+pub mod environments;
 pub mod history;
 pub mod models;
 pub mod settings;

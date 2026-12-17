@@ -70,4 +70,23 @@ export interface AppSettings {
   historyEnabled: boolean;
   timeoutMs: number;
   followRedirects: boolean;
+  /** Environment whose variables are applied to requests. */
+  activeEnvironmentId: string | null;
+}
+
+export interface Variable {
+  id: string;
+  key: string;
+  value: string;
+  enabled: boolean;
+  /** Secret values are masked and stored in the OS credential store. */
+  secret: boolean;
+}
+
+export interface Environment {
+  id: string;
+  name: string;
+  variables: Variable[];
+  createdAt: number;
+  updatedAt: number;
 }

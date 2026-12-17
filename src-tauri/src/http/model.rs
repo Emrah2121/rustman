@@ -9,6 +9,15 @@ fn enabled_default() -> bool {
     true
 }
 
+/// Kind of a form-data field: plain text, or a file whose path is the value.
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Default)]
+#[serde(rename_all = "lowercase")]
+pub enum FieldKind {
+    #[default]
+    Text,
+    File,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct KeyValue {
@@ -16,6 +25,9 @@ pub struct KeyValue {
     pub value: String,
     #[serde(default = "enabled_default")]
     pub enabled: bool,
+    /// Only meaningful in form-data bodies.
+    #[serde(default, rename = "type")]
+    pub kind: FieldKind,
 }
 
 impl KeyValue {
@@ -24,6 +36,7 @@ impl KeyValue {
             key: key.into(),
             value: value.into(),
             enabled: true,
+            kind: FieldKind::Text,
         }
     }
 
@@ -78,6 +91,10 @@ pub enum Body {
     },
     FormData {
         fields: Vec<KeyValue>,
+    },
+    /// Sends a file's bytes as the body.
+    Binary {
+        path: String,
     },
 }
 
@@ -178,6 +195,9 @@ pub struct Size {
 #[derive(Debug, Clone, Serialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct HttpResponseData {
+    /// Identifies the response, e.g. to save its body later. Set by the
+    /// command layer; empty when not tracked.
+    pub id: String,
     pub status: u16,
     pub status_text: String,
     pub http_version: String,

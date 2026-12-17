@@ -19,7 +19,9 @@ export type DialogRequest =
       confirmLabel: string;
       resolve: (value: string | null) => void;
     }
-  | { kind: "save"; tabId: string; resolve: (saved: boolean) => void };
+  | { kind: "save"; tabId: string; resolve: (saved: boolean) => void }
+  | { kind: "import"; resolve: (done: boolean) => void }
+  | { kind: "code"; title: string; code: string; resolve: (done: boolean) => void };
 
 interface DialogsState {
   current: DialogRequest | null;
@@ -74,6 +76,14 @@ export function promptDialog(opts: {
 
 export function saveDialog(tabId: string): Promise<boolean> {
   return new Promise((resolve) => useDialogs.getState().open({ kind: "save", tabId, resolve }));
+}
+
+export function importDialog(): Promise<boolean> {
+  return new Promise((resolve) => useDialogs.getState().open({ kind: "import", resolve }));
+}
+
+export function codeDialog(title: string, code: string): Promise<boolean> {
+  return new Promise((resolve) => useDialogs.getState().open({ kind: "code", title, code, resolve }));
 }
 
 export function showError(title: string, err: unknown): Promise<boolean> {

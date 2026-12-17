@@ -30,8 +30,16 @@ export function toSpec(draft: RequestDraft, settings: AppSettings = DEFAULT_SETT
       body = { mode: draft.body.mode, text: draft.body.raw };
       break;
     case "form-urlencoded":
+      body = { mode: "form-urlencoded", fields: rows(draft.body.form) };
+      break;
     case "form-data":
-      body = { mode: draft.body.mode, fields: rows(draft.body.form) };
+      body = {
+        mode: "form-data",
+        fields: draft.body.form.map(({ key, value, enabled, type }) => ({ key, value, enabled, type: type ?? "text" })),
+      };
+      break;
+    case "binary":
+      body = { mode: "binary", path: draft.body.binaryPath };
       break;
     default:
       body = { mode: "none" };

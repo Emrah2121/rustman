@@ -23,6 +23,8 @@ export type ResponseBody =
   | { kind: "binary"; truncated: boolean };
 
 export interface HttpResponseData {
+  /** Used to save the body to a file while it is still held by the backend. */
+  id: string;
   status: number;
   statusText: string;
   httpVersion: string;
@@ -48,6 +50,8 @@ export interface HttpRequestSpec {
   body:
     | { mode: "none" }
     | { mode: "json" | "text"; text: string }
-    | { mode: "form-urlencoded" | "form-data"; fields: { key: string; value: string; enabled: boolean }[] };
+    | { mode: "form-urlencoded"; fields: { key: string; value: string; enabled: boolean }[] }
+    | { mode: "form-data"; fields: { key: string; value: string; enabled: boolean; type: "text" | "file" }[] }
+    | { mode: "binary"; path: string };
   options: { timeoutMs: number; followRedirects: boolean };
 }

@@ -19,6 +19,9 @@ pub struct KvRow {
     pub value: String,
     #[serde(default = "yes")]
     pub enabled: bool,
+    /// "text" (or empty) or "file"; only used by form-data rows.
+    #[serde(rename = "type")]
+    pub kind: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Default)]
@@ -79,6 +82,8 @@ pub struct DraftBody {
     pub mode: String,
     pub raw: String,
     pub form: Vec<KvRow>,
+    /// File sent by the "binary" body mode.
+    pub binary_path: String,
 }
 
 impl Default for DraftBody {
@@ -87,6 +92,7 @@ impl Default for DraftBody {
             mode: "none".into(),
             raw: String::new(),
             form: Vec::new(),
+            binary_path: String::new(),
         }
     }
 }
@@ -120,11 +126,22 @@ impl RequestData {
         }
         if !matches!(
             self.body.mode.as_str(),
-            "none" | "json" | "text" | "form-urlencoded" | "form-data"
+            "none" | "json" | "text" | "form-urlencoded" | "form-data" | "binary"
         ) {
             return Err(AppError::InvalidInput(format!(
                 "unknown body mode \"{}\"",
                 self.body.mode
+            )));
+        }
+        if let Some(row) = self
+            .body
+            .form
+            .iter()
+            .find(|r| !matches!(r.kind.as_str(), "" | "text" | "file"))
+        {
+            return Err(AppError::InvalidInput(format!(
+                "unknown form field type \"{}\"",
+                row.kind
             )));
         }
         Ok(())

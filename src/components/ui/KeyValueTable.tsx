@@ -1,20 +1,49 @@
 import { memo, useCallback, useState } from "react";
-import { Trash2 } from "lucide-react";
+import { FileUp, Trash2 } from "lucide-react";
 import type { KeyValue } from "../../types/request";
 import { newId } from "../../lib/id";
+import { ipc, isTauri } from "../../lib/ipc";
+import { showError } from "../../stores/dialogs";
 
 interface Props {
   rows: KeyValue[];
   onChange: (rows: KeyValue[]) => void;
   keyPlaceholder?: string;
   valuePlaceholder?: string;
+  /** Lets rows switch between text and file values (multipart form-data). */
+  allowFiles?: boolean;
+}
+
+/** Last path component, for showing a picked file. */
+export function fileName(path: string): string {
+  return path.split(/[\\/]/).filter(Boolean).pop() ?? path;
+}
+
+/** Opens the system file picker; resolves to the chosen path or null. */
+export async function chooseFile(): Promise<string | null> {
+  if (!isTauri()) {
+    void showError("Files unavailable", "Files can only be chosen in the Rustman desktop app.");
+    return null;
+  }
+  try {
+    return await ipc.pickFile();
+  } catch (e) {
+    void showError("Could not open the file picker", e);
+    return null;
+  }
 }
 
 /**
  * Editable key/value grid. A trailing blank row is always shown; typing into
  * it appends a real row, so users never need an "add" button.
  */
-export function KeyValueTable({ rows, onChange, keyPlaceholder = "Key", valuePlaceholder = "Value" }: Props) {
+export function KeyValueTable({
+  rows,
+  onChange,
+  keyPlaceholder = "Key",
+  valuePlaceholder = "Value",
+  allowFiles = false,
+}: Props) {
   // The blank row is keyed with the id its real row will get. When the user
   // types into it, the new row takes over the same DOM element, so focus and
   // the caret stay put and a fresh blank row appears below.
@@ -60,6 +89,7 @@ export function KeyValueTable({ rows, onChange, keyPlaceholder = "Key", valuePla
             onRemove={removeRow}
             keyPlaceholder={keyPlaceholder}
             valuePlaceholder={valuePlaceholder}
+            allowFiles={allowFiles}
           />
         ))}
       </tbody>
@@ -74,9 +104,23 @@ interface RowProps {
   onRemove: (id: string) => void;
   keyPlaceholder: string;
   valuePlaceholder: string;
+  allowFiles: boolean;
 }
 
-const Row = memo(function Row({ row, ghost, onUpdate, onRemove, keyPlaceholder, valuePlaceholder }: RowProps) {
+const Row = memo(function Row({
+  row,
+  ghost,
+  onUpdate,
+  onRemove,
+  keyPlaceholder,
+  valuePlaceholder,
+  allowFiles,
+}: RowProps) {
+  const isFile = allowFiles && row.type === "file";
+  const pick = async () => {
+    const path = await chooseFile();
+    if (path) onUpdate(row.id, { value: path, type: "file" });
+  };
   const cell = "w-full bg-transparent px-2.5 py-2 outline-none placeholder:text-faint focus:bg-surface-2";
   return (
     <tr className={`group ${!ghost && !row.enabled ? "text-faint" : ""}`}>
@@ -92,22 +136,51 @@ const Row = memo(function Row({ row, ghost, onUpdate, onRemove, keyPlaceholder, 
         )}
       </td>
       <td className="border border-line p-0">
-        <input
-          className={`${cell} text-[13.5px]`}
-          value={row.key}
-          placeholder={keyPlaceholder}
-          spellCheck={false}
-          onChange={(e) => onUpdate(row.id, { key: e.target.value })}
-        />
+        <div className="flex items-center">
+          <input
+            className={`${cell} text-[13.5px]`}
+            value={row.key}
+            placeholder={keyPlaceholder}
+            spellCheck={false}
+            onChange={(e) => onUpdate(row.id, { key: e.target.value })}
+          />
+          {allowFiles && !ghost && (
+            <select
+              aria-label="Value type"
+              value={isFile ? "file" : "text"}
+              onChange={(e) =>
+                onUpdate(row.id, e.target.value === "file" ? { type: "file", value: "" } : { type: "text", value: "" })
+              }
+              className="mr-1 h-6 shrink-0 cursor-pointer rounded bg-transparent px-1 text-[12px] text-muted outline-none hover:bg-surface-3"
+            >
+              <option value="text">Text</option>
+              <option value="file">File</option>
+            </select>
+          )}
+        </div>
       </td>
       <td className="border border-line p-0">
-        <input
-          className={`${cell} text-[13.5px]`}
-          value={row.value}
-          placeholder={valuePlaceholder}
-          spellCheck={false}
-          onChange={(e) => onUpdate(row.id, { value: e.target.value })}
-        />
+        {isFile ? (
+          <button
+            type="button"
+            onClick={() => void pick()}
+            title={row.value || "Select a file"}
+            className="flex w-full items-center gap-2 px-2.5 py-2 text-left text-[13.5px] hover:bg-surface-2"
+          >
+            <FileUp size={14} className="shrink-0 text-muted" />
+            <span className={`min-w-0 truncate ${row.value ? "" : "text-link"}`}>
+              {row.value ? fileName(row.value) : "Select file"}
+            </span>
+          </button>
+        ) : (
+          <input
+            className={`${cell} text-[13.5px]`}
+            value={row.value}
+            placeholder={valuePlaceholder}
+            spellCheck={false}
+            onChange={(e) => onUpdate(row.id, { value: e.target.value })}
+          />
+        )}
       </td>
       <td className="border border-line text-center">
         {!ghost && (

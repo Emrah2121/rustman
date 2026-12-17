@@ -3,6 +3,8 @@ import { useTabs } from "../../stores/tabs";
 import { useResponses } from "../../stores/responses";
 import { cancelTab, sendTab } from "../../lib/send";
 import { paramsFromUrl } from "../../lib/urlParams";
+import { parseCurl } from "../../lib/curl";
+import { draftFromSpec } from "../../lib/requestData";
 import { MethodSelect } from "./MethodSelect";
 
 export const URL_INPUT_ID = "request-url";
@@ -22,6 +24,25 @@ export function UrlBar({ request }: { request: RequestDraft }) {
           onChange={(e) =>
             update(request.id, { url: e.target.value, params: paramsFromUrl(e.target.value, request.params) })
           }
+          onPaste={(e) => {
+            // Pasting a cURL command fills the whole request, like other API clients.
+            const text = e.clipboardData.getData("text");
+            if (!/^\s*curl(\.exe)?\s/i.test(text)) return;
+            try {
+              const d = draftFromSpec(parseCurl(text));
+              e.preventDefault();
+              update(request.id, {
+                method: d.method,
+                url: d.url,
+                params: d.params,
+                headers: d.headers,
+                auth: d.auth,
+                body: d.body,
+              });
+            } catch {
+              // Not a command we understand: paste it as plain text.
+            }
+          }}
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.ctrlKey && !e.metaKey) {
               e.preventDefault();

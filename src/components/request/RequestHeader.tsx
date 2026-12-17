@@ -1,4 +1,8 @@
-import { ChevronRight, Save } from "lucide-react";
+import { ChevronRight, Code2, Save } from "lucide-react";
+import { codeDialog } from "../../stores/dialogs";
+import { useSettings } from "../../stores/settings";
+import { toCurl } from "../../lib/curl";
+import { toSpec } from "../../lib/spec";
 import type { RequestDraft } from "../../types/request";
 import { useShallow } from "zustand/react/shallow";
 import { useCollections } from "../../stores/collections";
@@ -39,9 +43,18 @@ export function RequestHeader({ request }: { request: RequestDraft }) {
       </nav>
       <button
         type="button"
+        onClick={() => void codeDialog("cURL", toCurl(toSpec(request, useSettings.getState().settings)))}
+        title="Show as cURL"
+        className="ml-auto flex h-8 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-[13.5px] text-muted hover:bg-surface-2 hover:text-fg"
+      >
+        <Code2 size={15} />
+        Code
+      </button>
+      <button
+        type="button"
         onClick={() => void saveTab(request.id)}
         title="Save (Ctrl+S)"
-        className="ml-auto flex h-8 shrink-0 items-center gap-1.5 rounded-md border border-line px-3 text-[13.5px] hover:bg-surface-2"
+        className=" flex h-8 shrink-0 items-center gap-1.5 rounded-md border border-line px-3 text-[13.5px] hover:bg-surface-2"
       >
         <Save size={15} />
         {dirty && request.savedId ? "Save changes" : "Save"}

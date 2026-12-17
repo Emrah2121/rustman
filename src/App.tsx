@@ -1,6 +1,8 @@
 import { useEffect } from "react";
 import { useSettings } from "./stores/settings";
 import { useCollections } from "./stores/collections";
+import { useEnvironments } from "./stores/environments";
+import { EnvironmentEditor } from "./components/environments/EnvironmentEditor";
 import { DialogHost } from "./components/ui/DialogHost";
 import { ContextMenu } from "./components/ui/ContextMenu";
 import { UpdateDialog } from "./components/layout/UpdateDialog";
@@ -26,6 +28,7 @@ export default function App() {
   useEffect(() => {
     void useSettings.getState().load();
     void useCollections.getState().load();
+    void useEnvironments.getState().load().catch(() => {});
     // Look for a new release shortly after startup, without interrupting.
     const timer = window.setTimeout(() => void useUpdater.getState().check(true), 4000);
     // Long-running sessions still hear about new releases.
@@ -58,6 +61,7 @@ export default function App() {
       </div>
       <StatusBar />
       <SettingsDialog />
+      <EnvironmentEditor />
       <DialogHost />
       <ContextMenu />
       <UpdateDialog />

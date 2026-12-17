@@ -1,19 +1,20 @@
 import { lazy, Suspense, useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, FileUp, X } from "lucide-react";
 import type { BodyMode, RequestBody } from "../../types/request";
 import { beautifyJson } from "../../lib/jsonFormat";
-import { KeyValueTable } from "../ui/KeyValueTable";
+import { chooseFile, fileName, KeyValueTable } from "../ui/KeyValueTable";
 
 // CodeMirror is loaded only when a raw body is edited.
 const BodyEditor = lazy(() => import("./BodyEditor"));
 
-type Choice = "none" | "form-data" | "form-urlencoded" | "raw";
+type Choice = "none" | "form-data" | "form-urlencoded" | "raw" | "binary";
 
 const CHOICES: { id: Choice; label: string }[] = [
   { id: "none", label: "none" },
   { id: "form-data", label: "form-data" },
   { id: "form-urlencoded", label: "x-www-form-urlencoded" },
   { id: "raw", label: "raw" },
+  { id: "binary", label: "binary" },
 ];
 
 function choiceOf(mode: BodyMode): Choice {
@@ -101,7 +102,45 @@ export function BodyPanel({ docId, body, onChange }: Props) {
 
       {(choice === "form-urlencoded" || choice === "form-data") && (
         <div className="min-h-0 flex-1 overflow-auto px-4 pb-3">
-          <KeyValueTable rows={body.form} onChange={(form) => onChange({ ...body, form })} />
+          <KeyValueTable
+            rows={body.form}
+            onChange={(form) => onChange({ ...body, form })}
+            allowFiles={choice === "form-data"}
+          />
+        </div>
+      )}
+
+      {choice === "binary" && (
+        <div className="flex flex-col items-start gap-2 px-4 py-3">
+          <div className="flex max-w-full items-center gap-2">
+            <button
+              type="button"
+              onClick={() =>
+                void chooseFile().then((path) => path && onChange({ ...body, binaryPath: path }))
+              }
+              className="flex h-8 max-w-full items-center gap-2 rounded-md border border-line px-3 text-[13.5px] hover:bg-surface-2"
+              title={body.binaryPath || "Select a file"}
+            >
+              <FileUp size={15} className="shrink-0 text-muted" />
+              <span className="truncate">{body.binaryPath ? fileName(body.binaryPath) : "Select file"}</span>
+            </button>
+            {body.binaryPath && (
+              <button
+                type="button"
+                aria-label="Remove file"
+                title="Remove file"
+                onClick={() => onChange({ ...body, binaryPath: "" })}
+                className="flex h-7 w-7 items-center justify-center rounded text-muted hover:bg-surface-2 hover:text-fg"
+              >
+                <X size={14} />
+              </button>
+            )}
+          </div>
+          <p className="text-[12.5px] text-muted select-text break-all">
+            {body.binaryPath
+              ? body.binaryPath
+              : "The file's bytes are sent as the request body. Large files are streamed, not loaded into memory."}
+          </p>
         </div>
       )}
     </div>

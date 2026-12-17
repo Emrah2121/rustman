@@ -7,6 +7,8 @@ import type { HttpRequestSpec, HttpResponseData } from "../types/response";
 import type {
   AppSettings,
   CollectionTree,
+  Environment,
+  Variable,
   Folder,
   HistoryEntry,
   SavedRequest,
@@ -50,6 +52,19 @@ export const ipc = {
   sendRequest: (requestId: string, request: HttpRequestSpec) =>
     invoke<HttpResponseData>("send_request", { requestId, request }),
   cancelRequest: (requestId: string) => invoke<boolean>("cancel_request", { requestId }),
+  /** Opens the system file picker; resolves to null when cancelled. */
+  pickFile: () => invoke<string | null>("pick_file"),
+  /** Asks where to save a response body; resolves to the path, or null when cancelled. */
+  saveResponse: (responseId: string, fileName: string) =>
+    invoke<string | null>("save_response", { responseId, fileName }),
+
+  listEnvironments: () => invoke<Environment[]>("list_environments"),
+  createEnvironment: (name: string, variables: Variable[] = []) =>
+    invoke<Environment>("create_environment", { name, variables }),
+  updateEnvironment: (id: string, name: string, variables: Variable[]) =>
+    invoke<Environment>("update_environment", { id, name, variables }),
+  deleteEnvironment: (id: string) => invoke<void>("delete_environment", { id }),
+  duplicateEnvironment: (id: string) => invoke<Environment>("duplicate_environment", { id }),
 
   listCollections: () => invoke<CollectionTree[]>("list_collections"),
   createCollection: (name: string) => invoke<{ id: string; name: string }>("create_collection", { name }),

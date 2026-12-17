@@ -22,6 +22,7 @@ fn input(collection: &str, folder: Option<&str>, name: &str) -> SaveRequestInput
                 key: "Accept".into(),
                 value: "application/json".into(),
                 enabled: true,
+                ..KvRow::default()
             }],
             description: "Creates a user".into(),
             ..RequestData::default()
@@ -269,6 +270,7 @@ async fn settings_persist_and_validate() {
         history_enabled: false,
         timeout_ms: 5_000,
         follow_redirects: false,
+        active_environment_id: Some("env-1".into()),
     };
     settings::save(&pool, &custom).await.unwrap();
     assert_eq!(settings::load(&pool).await.unwrap(), custom);

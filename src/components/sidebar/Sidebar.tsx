@@ -5,6 +5,7 @@ import { useLayout, type SidebarSection } from "../../stores/layout";
 import { CollectionsPanel } from "./CollectionsPanel";
 import { HistoryPanel } from "./HistoryPanel";
 import { PanelSearch } from "./PanelSearch";
+import { EnvironmentsPanel } from "../environments/EnvironmentsPanel";
 
 interface SectionDef {
   id: SidebarSection;
@@ -16,13 +17,7 @@ interface SectionDef {
 
 const SECTIONS: SectionDef[] = [
   { id: "collections", label: "Collections", icon: Box, emptyTitle: "", emptyText: "" },
-  {
-    id: "environments",
-    label: "Environments",
-    icon: Layers,
-    emptyTitle: "No environments",
-    emptyText: "Environments hold variables such as {{BASE_URL}} that are resolved before a request is sent.",
-  },
+  { id: "environments", label: "Environments", icon: Layers, emptyTitle: "", emptyText: "" },
   { id: "history", label: "History", icon: History, emptyTitle: "", emptyText: "" },
   {
     id: "apis",
@@ -63,7 +58,8 @@ export function SidebarPanel() {
       <div className="min-h-0 flex-1">
         {sectionId === "collections" && <CollectionsPanel />}
         {sectionId === "history" && <HistoryPanel />}
-        {(sectionId === "environments" || sectionId === "apis") && (
+        {sectionId === "environments" && <EnvironmentsPanel />}
+        {sectionId === "apis" && (
           <PlaceholderPanel section={SECTIONS.find((s) => s.id === sectionId) ?? SECTIONS[0]} />
         )}
       </div>

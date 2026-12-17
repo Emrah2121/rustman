@@ -1,10 +1,12 @@
 import { lazy, Suspense, useState, type ReactNode } from "react";
-import { Check, CircleAlert, Copy, FileQuestion, Inbox, LoaderCircle, WrapText } from "lucide-react";
+import { Check, CircleAlert, Copy, Download, FileQuestion, Inbox, LoaderCircle, WrapText } from "lucide-react";
 import { useTabs } from "../../stores/tabs";
 import { useResponses } from "../../stores/responses";
 import { cancelTab } from "../../lib/send";
 import { formatBytes, formatDuration, statusColor } from "../../lib/format";
-import type { IpcError } from "../../lib/ipc";
+import { ipc, isTauri, type IpcError } from "../../lib/ipc";
+import { showError } from "../../stores/dialogs";
+import { suggestFileName } from "../../lib/fileName";
 import type { Cookie, HeaderPair, HttpResponseData } from "../../types/response";
 import { Tabs } from "../ui/Tabs";
 import { Button } from "../ui/Button";
@@ -142,6 +144,7 @@ function BodyView({ response }: { response: HttpResponseData }) {
         {response.contentType ?? "Unknown content type"} · {formatBytes(response.size.bodyBytes)}
         <br />
         Binary content is not displayed as text.
+        <SaveResponseButton response={response} className="mt-3" labelled />
       </Placeholder>
     );
   }
@@ -189,6 +192,7 @@ function BodyView({ response }: { response: HttpResponseData }) {
           <IconButton label={copied ? "Copied" : "Copy response body"} onClick={copy}>
             {copied ? <Check size={14} /> : <Copy size={14} />}
           </IconButton>
+          <SaveResponseButton response={response} />
         </div>
       </div>
       <div className="min-h-0 flex-1 border-t border-line">
@@ -197,6 +201,49 @@ function BodyView({ response }: { response: HttpResponseData }) {
         </Suspense>
       </div>
     </div>
+  );
+}
+
+/** Saves the response body to a file chosen in the system save dialog. */
+function SaveResponseButton({
+  response,
+  className = "",
+  labelled = false,
+}: {
+  response: HttpResponseData;
+  className?: string;
+  labelled?: boolean;
+}) {
+  const [saved, setSaved] = useState(false);
+  if (!isTauri() || !response.id) return null;
+  const save = async () => {
+    try {
+      const path = await ipc.saveResponse(response.id, suggestFileName(response.url, response.contentType));
+      if (path) {
+        setSaved(true);
+        setTimeout(() => setSaved(false), 1500);
+      }
+    } catch (e) {
+      void showError("Could not save the response", e);
+    }
+  };
+  const truncated = response.body.kind !== "empty" && response.body.truncated;
+  const label = saved
+    ? "Saved"
+    : truncated
+      ? "Save response to file (only the first 20 MB was received)"
+      : "Save response to file";
+  if (labelled) {
+    return (
+      <Button className={className} onClick={() => void save()} title={label}>
+        {saved ? <Check size={14} /> : <Download size={14} />} {saved ? "Saved" : "Save to file"}
+      </Button>
+    );
+  }
+  return (
+    <IconButton label={label} className={className} onClick={() => void save()}>
+      {saved ? <Check size={14} /> : <Download size={14} />}
+    </IconButton>
   );
 }
 

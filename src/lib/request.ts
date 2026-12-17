@@ -28,7 +28,7 @@ export function createRequestDraft(overrides: Partial<RequestDraft> = {}): Reque
       bearer: { token: "" },
       apiKey: { key: "", value: "", addTo: "header" },
     },
-    body: { mode: "none", raw: "", form: [] },
+    body: { mode: "none", raw: "", form: [], binaryPath: "" },
     description: "",
     savedId: null,
     baseline: "",

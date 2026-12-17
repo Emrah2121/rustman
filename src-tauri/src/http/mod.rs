@@ -8,9 +8,10 @@ mod cookies;
 mod engine;
 mod json;
 mod model;
+pub mod variables;
 
 pub use client::HttpClients;
 pub use cookies::parse_set_cookie;
-pub use engine::{build_request, execute, normalize_url};
+pub use engine::{build_request, execute, execute_with_body, guess_mime, normalize_url};
 pub use json::pretty_print;
 pub use model::*;

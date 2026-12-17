@@ -2,6 +2,9 @@ import { memo } from "react";
 import { ChevronDown, Plus, X } from "lucide-react";
 import { useShallow } from "zustand/react/shallow";
 import { useTabs } from "../../stores/tabs";
+import { useEnvironments, setActiveEnvironment } from "../../stores/environments";
+import { useSettings } from "../../stores/settings";
+import { showError } from "../../stores/dialogs";
 import { isDirty, tabLabel } from "../../lib/request";
 import { closeRequestTab } from "../../lib/send";
 import type { HttpMethod } from "../../types/request";
@@ -33,18 +36,35 @@ export function RequestTabsBar() {
       >
         <Plus size={18} />
       </button>
-      {/* Environments arrive in the next phase; the selector already holds its place. */}
-      <label className="relative ml-auto flex shrink-0 items-center" title="Active environment">
-        <select
-          aria-label="Active environment"
-          defaultValue=""
-          className="h-8 cursor-pointer appearance-none rounded-md bg-transparent pl-3 pr-8 text-[13.5px] text-fg outline-none hover:bg-surface-2"
-        >
-          <option value="">No Environment</option>
-        </select>
-        <ChevronDown size={15} className="pointer-events-none absolute right-2 text-muted" />
-      </label>
+      <EnvironmentSelect />
     </div>
+  );
+}
+
+function EnvironmentSelect() {
+  const list = useEnvironments((s) => s.list);
+  const activeId = useSettings((s) => s.settings.activeEnvironmentId);
+  const value = activeId && list.some((e) => e.id === activeId) ? activeId : "";
+
+  return (
+    <label className="relative ml-auto flex shrink-0 items-center" title="Active environment">
+      <select
+        aria-label="Active environment"
+        value={value}
+        onChange={(e) =>
+          void setActiveEnvironment(e.target.value || null).catch((err) => showError("Could not change the environment", err))
+        }
+        className="h-8 max-w-56 cursor-pointer appearance-none truncate rounded-md bg-transparent pl-3 pr-8 text-[13.5px] text-fg outline-none hover:bg-surface-2"
+      >
+        <option value="">No Environment</option>
+        {list.map((env) => (
+          <option key={env.id} value={env.id}>
+            {env.name}
+          </option>
+        ))}
+      </select>
+      <ChevronDown size={15} className="pointer-events-none absolute right-2 text-muted" />
+    </label>
   );
 }
 

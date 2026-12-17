@@ -12,6 +12,8 @@ pub struct AppSettings {
     pub history_enabled: bool,
     pub timeout_ms: u64,
     pub follow_redirects: bool,
+    /// Environment whose variables are applied to requests; `None` = no environment.
+    pub active_environment_id: Option<String>,
 }
 
 impl Default for AppSettings {
@@ -21,6 +23,7 @@ impl Default for AppSettings {
             history_enabled: true,
             timeout_ms: crate::http::DEFAULT_TIMEOUT_MS,
             follow_redirects: true,
+            active_environment_id: None,
         }
     }
 }

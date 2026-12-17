@@ -76,6 +76,9 @@ export function draftFromSpec(spec: HttpRequestSpec): RequestDraft {
   } else if (spec.body.mode === "form-urlencoded" || spec.body.mode === "form-data") {
     body.mode = spec.body.mode;
     body.form = spec.body.fields.map((f) => ({ ...f, id: newId() }));
+  } else if (spec.body.mode === "binary") {
+    body.mode = "binary";
+    body.binaryPath = spec.body.path;
   }
   return createRequestDraft({
     method: asMethod(spec.method),

@@ -33,6 +33,9 @@ pub enum AppError {
     #[error("Database error: {0}")]
     Database(String),
 
+    #[error("{0}")]
+    Secret(String),
+
     #[error("I/O error: {0}")]
     Io(#[from] std::io::Error),
 
@@ -52,6 +55,7 @@ impl AppError {
             AppError::Http(_) => "http",
             AppError::Cancelled => "cancelled",
             AppError::Database(_) => "database",
+            AppError::Secret(_) => "secret",
             AppError::Io(_) => "io",
             AppError::Tauri(_) => "internal",
         }

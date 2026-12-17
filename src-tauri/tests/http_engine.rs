@@ -5,7 +5,8 @@ use std::net::SocketAddr;
 use std::time::Duration;
 
 use rustman_lib::http::{
-    execute, Auth, Body, HttpClients, HttpRequestSpec, KeyValue, RequestOptions, ResponseBody,
+    execute, execute_with_body, Auth, Body, FieldKind, HttpClients, HttpRequestSpec, KeyValue,
+    RequestOptions, ResponseBody,
 };
 use rustman_lib::AppError;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
@@ -302,4 +303,77 @@ async fn sends_urlencoded_forms() {
     };
     let res = execute(&HttpClients::default(), &s).await.unwrap();
     assert!(text(&res.body).ends_with("a=1+2&b=%26"));
+}
+
+fn temp_file(name: &str, contents: &[u8]) -> std::path::PathBuf {
+    let dir = std::env::temp_dir().join(format!("rustman-test-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join(name);
+    std::fs::write(&path, contents).unwrap();
+    path
+}
+
+#[tokio::test]
+async fn uploads_files_in_multipart_forms() {
+    let addr = start_server().await;
+    let path = temp_file("upload.json", br#"{"file":true}"#);
+    let mut s = spec("POST", format!("http://{addr}/echo"));
+    s.body = Body::FormData {
+        fields: vec![
+            KeyValue::new("note", "hello"),
+            KeyValue {
+                kind: FieldKind::File,
+                ..KeyValue::new("doc", path.to_string_lossy())
+            },
+        ],
+    };
+    let res = execute(&HttpClients::default(), &s).await.unwrap();
+    let echoed = text(&res.body);
+    assert!(
+        echoed.contains("multipart/form-data; boundary="),
+        "{echoed}"
+    );
+    assert!(echoed.contains("name=\"note\"\r\n\r\nhello"), "{echoed}");
+    assert!(
+        echoed.contains("name=\"doc\"; filename=\"upload.json\""),
+        "{echoed}"
+    );
+    assert!(
+        echoed
+            .to_ascii_lowercase()
+            .contains("content-type: application/json\r\n\r\n{\"file\":true}"),
+        "{echoed}"
+    );
+}
+
+#[tokio::test]
+async fn sends_binary_file_bodies_with_length() {
+    let addr = start_server().await;
+    let path = temp_file("blob.bin", &[1, 2, 3, 4, 5]);
+    let mut s = spec("PUT", format!("http://{addr}/echo"));
+    s.body = Body::Binary {
+        path: path.to_string_lossy().into_owned(),
+    };
+    let (res, raw) = execute_with_body(&HttpClients::default(), &s)
+        .await
+        .unwrap();
+    let head = String::from_utf8_lossy(&raw).to_ascii_lowercase();
+    assert!(head.contains("content-length: 5"), "{head}");
+    assert!(
+        head.contains("content-type: application/octet-stream"),
+        "{head}"
+    );
+    assert!(raw.ends_with(&[1, 2, 3, 4, 5]));
+    assert_eq!(res.size.body_bytes, raw.len() as u64);
+}
+
+#[tokio::test]
+async fn missing_upload_file_is_reported() {
+    let mut s = spec("POST", "http://127.0.0.1:9/echo".into());
+    s.body = Body::Binary {
+        path: "definitely/not/here.bin".into(),
+    };
+    let err = execute(&HttpClients::default(), &s).await.unwrap_err();
+    assert!(matches!(err, AppError::InvalidInput(_)), "{err:?}");
+    assert!(err.to_string().contains("Cannot read file"), "{err}");
 }

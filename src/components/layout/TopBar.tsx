@@ -1,4 +1,5 @@
-import { HardDrive, Moon, Settings, Sun } from "lucide-react";
+import { HardDrive, Import, Moon, Settings, Sun } from "lucide-react";
+import { importDialog } from "../../stores/dialogs";
 import { useTheme } from "../../stores/theme";
 import { useSettings } from "../../stores/settings";
 import { useLayout } from "../../stores/layout";
@@ -23,11 +24,20 @@ export function TopBar() {
         {/* Only the local workspace exists for now. */}
         <span
           title="Workspace stored on this computer"
-          className="flex h-8 items-center gap-1.5 rounded-md px-2 text-[13.5px] font-medium text-fg"
+          className="flex h-8 items-center gap-1.5 whitespace-nowrap rounded-md px-2 text-[13.5px] font-medium text-fg"
         >
           <HardDrive size={15} className="text-muted" />
           Local workspace
         </span>
+        <button
+          type="button"
+          onClick={() => void importDialog()}
+          title="Import a cURL command"
+          className="flex h-8 items-center gap-1.5 rounded-md border border-line px-2.5 text-[13px] hover:bg-surface-2"
+        >
+          <Import size={15} />
+          Import
+        </button>
       </div>
 
       <QuickSearch />

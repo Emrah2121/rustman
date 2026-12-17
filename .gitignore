@@ -34,3 +34,6 @@ coverage/
 # Signing keys must never be committed
 *.key
 *.pem
+
+# Local editor / assistant tooling
+.claude/

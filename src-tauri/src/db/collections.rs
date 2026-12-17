@@ -107,11 +107,11 @@ impl TryFrom<RequestRow> for SavedRequest {
     }
 }
 
-fn not_found(what: &str) -> AppError {
+pub(crate) fn not_found(what: &str) -> AppError {
     AppError::NotFound(format!("{what} no longer exists"))
 }
 
-fn expect_changed(result: sqlx::sqlite::SqliteQueryResult, what: &str) -> AppResult<()> {
+pub(crate) fn expect_changed(result: sqlx::sqlite::SqliteQueryResult, what: &str) -> AppResult<()> {
     if result.rows_affected() == 0 {
         Err(not_found(what))
     } else {
@@ -414,6 +414,59 @@ pub async fn move_request(
 
 pub async fn delete_request(pool: &SqlitePool, id: &str) -> AppResult<()> {
     let r = sqlx::query("DELETE FROM requests WHERE id = ?")
+        .bind(id)
+        .execute(pool)
+        .await?;
+    expect_changed(r, "The request")
+}
+
+// ---------------------------------------------------------------- secrets support
+
+/// Ids of all requests in a collection (used to remove their secrets).
+pub async fn request_ids_in_collection(
+    pool: &SqlitePool,
+    collection_id: &str,
+) -> AppResult<Vec<String>> {
+    let rows: Vec<(String,)> = sqlx::query_as("SELECT id FROM requests WHERE collection_id = ?")
+        .bind(collection_id)
+        .fetch_all(pool)
+        .await?;
+    Ok(rows.into_iter().map(|(id,)| id).collect())
+}
+
+/// Ids of all requests in a folder and its sub-folders.
+pub async fn request_ids_in_folder(pool: &SqlitePool, folder_id: &str) -> AppResult<Vec<String>> {
+    let rows: Vec<(String,)> = sqlx::query_as(
+        "WITH RECURSIVE tree(id) AS (
+             SELECT id FROM folders WHERE id = ?
+             UNION ALL
+             SELECT f.id FROM folders f JOIN tree t ON f.parent_id = t.id
+         )
+         SELECT r.id FROM requests r WHERE r.folder_id IN (SELECT id FROM tree)",
+    )
+    .bind(folder_id)
+    .fetch_all(pool)
+    .await?;
+    Ok(rows.into_iter().map(|(id,)| id).collect())
+}
+
+/// Every saved request's id and data (used by the one-time secrets migration).
+pub async fn all_request_data(pool: &SqlitePool) -> AppResult<Vec<(String, RequestData)>> {
+    let rows: Vec<(String, String)> = sqlx::query_as("SELECT id, data FROM requests")
+        .fetch_all(pool)
+        .await?;
+    Ok(rows
+        .into_iter()
+        .filter_map(|(id, data)| serde_json::from_str(&data).ok().map(|d| (id, d)))
+        .collect())
+}
+
+/// Replaces a request's data without touching its other fields.
+pub async fn update_request_data(pool: &SqlitePool, id: &str, data: &RequestData) -> AppResult<()> {
+    let data = serde_json::to_string(data)
+        .map_err(|e| AppError::Database(format!("could not encode request: {e}")))?;
+    let r = sqlx::query("UPDATE requests SET data = ? WHERE id = ?")
+        .bind(data)
         .bind(id)
         .execute(pool)
         .await?;

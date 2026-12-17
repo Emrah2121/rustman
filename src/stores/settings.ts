@@ -8,6 +8,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   historyEnabled: true,
   timeoutMs: 30_000,
   followRedirects: true,
+  activeEnvironmentId: null,
 };
 
 interface SettingsState {
