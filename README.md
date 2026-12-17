@@ -5,16 +5,26 @@
 <h1 align="center">Rustman</h1>
 
 <p align="center">
-  A fast, lightweight, offline-first desktop API client built with Rust and Tauri.
+  An open-source, offline-first desktop API client built with Rust, Tauri and React.
 </p>
 
 <p align="center">
   <a href="https://github.com/Emrah2121/rustman/actions/workflows/ci.yml"><img src="https://github.com/Emrah2121/rustman/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://github.com/Emrah2121/rustman/releases/latest"><img src="https://img.shields.io/github/v/release/Emrah2121/rustman" alt="Latest release" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License" /></a>
+  <img src="https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey" alt="Windows, macOS and Linux" />
 </p>
 
-> **Status: early development.** Requests can be sent, saved into collections and found again in
-> history; environments and import/export are being built now. See the [roadmap](#roadmap).
+<p align="center">
+  <a href="https://github.com/Emrah2121/rustman/releases/latest"><b>Download</b></a> ·
+  <a href="#features">Features</a> ·
+  <a href="#keyboard-shortcuts">Shortcuts</a> ·
+  <a href="#development-setup">Build from source</a>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/main.png" alt="Rustman showing a collection, a request with query parameters and a JSON response" width="900" />
+</p>
 
 ## Why Rustman?
 
@@ -23,12 +33,27 @@
 - **Offline-first.** No account, no sign-in, no cloud sync required. Your data stays on your machine.
 - **Familiar workflow.** Tabs, collections, environments and a request/response layout that existing
   API-client users will recognise.
+- **Bring your work with you.** Import cURL commands, Postman collections and environments, and
+  OpenAPI / Swagger specs.
+- **Secrets stay secret.** Passwords, tokens and secret variables go to the OS credential store,
+  never to the database or history.
 
 Performance claims will only be published together with reproducible benchmarks.
 
 ## Screenshots
 
-_Screenshots will be added once the first usable release is available._
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/dark.png" alt="Dark theme with the response beside the request" /><br /><sub>Dark theme, response beside the request, JSON body editor</sub></td>
+    <td width="50%"><img src="docs/screenshots/variables.png" alt="Hovering a variable shows its value" /><br /><sub>Hover a <code>{{variable}}</code> to see or set its value</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/import.png" alt="Import window after importing an OpenAPI spec" /><br /><sub>Import cURL, Postman and OpenAPI / Swagger</sub></td>
+    <td width="50%"><img src="docs/screenshots/main.png" alt="Main window" /><br /><sub>Collections, query parameters and a pretty-printed response</sub></td>
+  </tr>
+</table>
+
+<sub>Screenshots show the public demo API at <a href="https://dummyjson.com">dummyjson.com</a>.</sub>
 
 ## Features
 
@@ -70,9 +95,17 @@ Tauri commands defined in `src-tauri/src/commands` and wrapped in `src/lib/ipc.t
 
 ## Download
 
-Pre-built installers for Windows (`.msi` / `.exe`), Linux (`.deb` / `.AppImage`) and macOS (`.dmg`)
-will be published on the [Releases](https://github.com/Emrah2121/rustman/releases) page starting with
-the first public release. Until then, build from source as described below.
+Get the latest version from the [Releases](https://github.com/Emrah2121/rustman/releases/latest) page:
+
+| OS | File |
+| --- | --- |
+| Windows 10/11 | `Rustman_<version>_x64-setup.exe` (recommended) or `Rustman_<version>_x64_en-US.msi` |
+| macOS (Apple Silicon and Intel) | `Rustman_<version>_universal.dmg` |
+| Linux | `.AppImage`, `.deb` or `.rpm` |
+
+Installed copies update themselves: when a new version is released, Rustman shows an **Update**
+button. The installers are not code-signed with a paid certificate yet, so Windows SmartScreen and
+macOS Gatekeeper may warn on first launch.
 
 ## Development setup
 
