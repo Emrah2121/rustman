@@ -6,6 +6,7 @@ import { EnvironmentEditor } from "./components/environments/EnvironmentEditor";
 import { DialogHost } from "./components/ui/DialogHost";
 import { ContextMenu } from "./components/ui/ContextMenu";
 import { UpdateDialog } from "./components/layout/UpdateDialog";
+import { VariablePopover } from "./components/environments/VariablePopover";
 import { useUpdater } from "./stores/updater";
 import { useLayout } from "./stores/layout";
 import { installShortcuts } from "./lib/shortcuts";
@@ -16,8 +17,13 @@ import { Workspace } from "./components/layout/Workspace";
 import { SettingsDialog } from "./components/layout/SettingsDialog";
 import { SidebarPanel } from "./components/sidebar/Sidebar";
 import { SplitPane } from "./components/ui/SplitPane";
+import { ErrorBoundary } from "./components/ui/ErrorBoundary";
 
-const sidebarPanel = <SidebarPanel />;
+const sidebarPanel = (
+  <ErrorBoundary area="The sidebar">
+    <SidebarPanel />
+  </ErrorBoundary>
+);
 const workspace = <Workspace />;
 
 export default function App() {
@@ -67,6 +73,7 @@ export default function App() {
       <DialogHost />
       <ContextMenu />
       <UpdateDialog />
+      <VariablePopover />
     </div>
   );
 }

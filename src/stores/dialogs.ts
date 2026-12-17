@@ -21,7 +21,8 @@ export type DialogRequest =
     }
   | { kind: "save"; tabId: string; resolve: (saved: boolean) => void }
   | { kind: "import"; resolve: (done: boolean) => void }
-  | { kind: "code"; title: string; code: string; resolve: (done: boolean) => void };
+  | { kind: "code"; title: string; code: string; resolve: (done: boolean) => void }
+  | { kind: "shortcuts"; resolve: (done: boolean) => void };
 
 interface DialogsState {
   current: DialogRequest | null;
@@ -84,6 +85,10 @@ export function importDialog(): Promise<boolean> {
 
 export function codeDialog(title: string, code: string): Promise<boolean> {
   return new Promise((resolve) => useDialogs.getState().open({ kind: "code", title, code, resolve }));
+}
+
+export function shortcutsDialog(): Promise<boolean> {
+  return new Promise((resolve) => useDialogs.getState().open({ kind: "shortcuts", resolve }));
 }
 
 export function showError(title: string, err: unknown): Promise<boolean> {

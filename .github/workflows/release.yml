@@ -49,6 +49,10 @@ jobs:
       - uses: swatinem/rust-cache@v2
         with:
           workspaces: src-tauri -> target
+          # Same key as release-cache.yml, which keeps it warm on main.
+          shared-key: release
+          # Tag caches are invisible to later tags, so saving here is wasted time.
+          save-if: false
 
       - run: npm ci
 

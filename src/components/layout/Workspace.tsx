@@ -3,9 +3,18 @@ import { SplitPane } from "../ui/SplitPane";
 import { RequestTabsBar } from "../request/RequestTabsBar";
 import { RequestEditor } from "../request/RequestEditor";
 import { ResponsePanel } from "../response/ResponsePanel";
+import { ErrorBoundary } from "../ui/ErrorBoundary";
 
-const editor = <RequestEditor />;
-const response = <ResponsePanel />;
+const editor = (
+  <ErrorBoundary area="The request editor">
+    <RequestEditor />
+  </ErrorBoundary>
+);
+const response = (
+  <ErrorBoundary area="The response viewer">
+    <ResponsePanel />
+  </ErrorBoundary>
+);
 
 /** Center area: open request tabs, request editor and response viewer. */
 export function Workspace() {

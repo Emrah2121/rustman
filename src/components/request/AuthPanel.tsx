@@ -1,5 +1,13 @@
 import type { ReactNode } from "react";
 import type { AuthType, RequestAuth } from "../../types/request";
+import { splitVariables } from "../../lib/variables";
+import { VariableInput } from "../ui/VariableInput";
+
+/** A value made only of `{{variables}}` is a reference, not a secret, so it is shown. */
+const onlyVariables = (v: string) => {
+  const parts = splitVariables(v);
+  return parts.some((p) => p.variable) && parts.every((p) => p.variable || p.text.trim() === "");
+};
 
 const AUTH_TYPES: { id: AuthType; label: string }[] = [
   { id: "none", label: "No auth" },
@@ -37,17 +45,17 @@ export function AuthPanel({ auth, onChange }: Props) {
       {auth.type === "basic" && (
         <>
           <Label htmlFor="auth-user">Username</Label>
-          <input
+          <VariableInput
             id="auth-user"
-            className="field font-mono text-[12px]"
+            className="field w-full font-mono text-[12px]"
             value={auth.basic.username}
             onChange={(e) => onChange({ ...auth, basic: { ...auth.basic, username: e.target.value } })}
           />
           <Label htmlFor="auth-pass">Password</Label>
-          <input
+          <VariableInput
             id="auth-pass"
-            type="password"
-            className="field font-mono text-[12px]"
+            type={onlyVariables(auth.basic.password) ? "text" : "password"}
+            className="field w-full font-mono text-[12px]"
             value={auth.basic.password}
             onChange={(e) => onChange({ ...auth, basic: { ...auth.basic, password: e.target.value } })}
           />
@@ -57,10 +65,10 @@ export function AuthPanel({ auth, onChange }: Props) {
       {auth.type === "bearer" && (
         <>
           <Label htmlFor="auth-token">Token</Label>
-          <input
+          <VariableInput
             id="auth-token"
-            type="password"
-            className="field font-mono text-[12px]"
+            type={onlyVariables(auth.bearer.token) ? "text" : "password"}
+            className="field w-full font-mono text-[12px]"
             placeholder="Token or {{VARIABLE}}"
             value={auth.bearer.token}
             onChange={(e) => onChange({ ...auth, bearer: { token: e.target.value } })}
@@ -71,18 +79,18 @@ export function AuthPanel({ auth, onChange }: Props) {
       {auth.type === "apikey" && (
         <>
           <Label htmlFor="auth-key">Key</Label>
-          <input
+          <VariableInput
             id="auth-key"
-            className="field font-mono text-[12px]"
+            className="field w-full font-mono text-[12px]"
             placeholder="X-API-Key"
             value={auth.apiKey.key}
             onChange={(e) => onChange({ ...auth, apiKey: { ...auth.apiKey, key: e.target.value } })}
           />
           <Label htmlFor="auth-value">Value</Label>
-          <input
+          <VariableInput
             id="auth-value"
-            type="password"
-            className="field font-mono text-[12px]"
+            type={onlyVariables(auth.apiKey.value) ? "text" : "password"}
+            className="field w-full font-mono text-[12px]"
             value={auth.apiKey.value}
             onChange={(e) => onChange({ ...auth, apiKey: { ...auth.apiKey, value: e.target.value } })}
           />

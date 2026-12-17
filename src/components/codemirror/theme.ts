@@ -37,6 +37,8 @@ export const editorTheme = EditorView.theme({
   },
   ".cm-panel.cm-search label": { fontSize: "12px" },
   ".cm-button:active": { backgroundImage: "none" },
+  ".cm-variable, .cm-variable *": { color: "var(--link) !important" },
+  ".cm-variable": { backgroundColor: "color-mix(in srgb, var(--link) 12%, transparent)", borderRadius: "3px" },
 });
 
 export const highlightStyle = HighlightStyle.define([

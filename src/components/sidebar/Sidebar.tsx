@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 import { useState } from "react";
-import { Box, Boxes, History, Layers } from "lucide-react";
+import { Box, Boxes, History, Import, Layers } from "lucide-react";
+import { importDialog } from "../../stores/dialogs";
 import { useLayout, type SidebarSection } from "../../stores/layout";
 import { CollectionsPanel } from "./CollectionsPanel";
 import { HistoryPanel } from "./HistoryPanel";
@@ -24,7 +25,7 @@ const SECTIONS: SectionDef[] = [
     label: "APIs",
     icon: Boxes,
     emptyTitle: "No API definitions",
-    emptyText: "API definitions will let you browse and generate requests from a specification.",
+    emptyText: "Import an OpenAPI or Swagger spec to turn it into a collection of ready-to-send requests.",
   },
 ];
 
@@ -78,6 +79,16 @@ function PlaceholderPanel({ section }: { section: SectionDef }) {
         <Icon size={28} />
         <p className="text-[13.5px] font-medium text-fg">{section.emptyTitle}</p>
         <p className="text-[12.5px] leading-relaxed">{section.emptyText}</p>
+        {section.id === "apis" && (
+          <button
+            type="button"
+            onClick={() => void importDialog()}
+            className="mt-2 flex h-8 items-center gap-1.5 rounded-md border border-line px-3 text-[13px] text-fg hover:bg-surface-2"
+          >
+            <Import size={14} />
+            Import a spec
+          </button>
+        )}
       </div>
     </div>
   );

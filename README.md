@@ -48,6 +48,8 @@ _Screenshots will be added once the first usable release is available._
 | Settings: theme, request timeout, redirects, history | ✅ Available |
 | In-app updates from signed GitHub releases (Update button) | ✅ Available |
 | Environments and `{{variables}}`, dynamic values (`{{$guid}}`, `{{$timestamp}}`, …) | ✅ Available |
+| Variables shown in blue; hover one to see or set its value | ✅ Available |
+| Keyboard shortcuts (Ctrl+/ lists them) | ✅ Available |
 | Secrets (auth passwords, tokens, secret variables) kept in the OS credential store | ✅ Available |
 | Import: cURL, Postman Collection v2.0/v2.1 and environments, OpenAPI 3 / Swagger 2 (JSON, YAML); paste, drop or pick files/folders | ✅ Available |
 | cURL export ("Code") | ✅ Available |
@@ -134,6 +136,20 @@ not expanded again. Built-in values: `{{$guid}}`, `{{$timestamp}}` (Unix seconds
 `{{$isoTimestamp}}` and `{{$randomInt}}` (0–1000). History keeps requests with `{{name}}`
 unresolved, so secret values never end up in it.
 
+Variables are shown in blue; an undefined one is underlined in red. Hover a variable to see its
+value, change it, or add it to an environment (the environment is selected for you).
+
+## Keyboard shortcuts
+
+| Keys | Action |
+| --- | --- |
+| Ctrl+Enter / Ctrl+S / Ctrl+L / Ctrl+O | Send / save / focus the URL / import |
+| Ctrl+T / Ctrl+W | New tab / close tab |
+| Ctrl+Tab / Ctrl+Shift+Tab / Ctrl+1…8 / Ctrl+9 | Next / previous / n-th / last tab |
+| Ctrl+K / Ctrl+B / Ctrl+, / Ctrl+/ | Search requests / sidebar / settings / all shortcuts |
+
+On macOS use ⌘ instead of Ctrl.
+
 ## Updates
 
 Installed copies of Rustman check the [latest release](https://github.com/Emrah2121/rustman/releases/latest)
@@ -153,8 +169,10 @@ The release workflow needs the `TAURI_SIGNING_PRIVATE_KEY` repository secret.
 3. **Persistence** — SQLite with migrations, collections, saved requests, history ✅
 4. **Advanced** — authorization, environments, form-data, file uploads, cURL import/export,
    secrets in the OS credential store ✅
-5. **Polish** — keyboard shortcuts, command palette, performance work, benchmarks
-6. **Release** — signed installers for Windows, Linux and macOS via GitHub Releases
+5. **Polish** — keyboard shortcuts, variable highlighting, error boundaries, lazy loading ✅;
+   still to do: command palette, published benchmarks
+6. **Release** — signed installers for Windows, Linux and macOS, in-app updates, CI with cached
+   release builds ✅
 
 ## Contributing
 

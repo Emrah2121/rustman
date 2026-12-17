@@ -1,10 +1,12 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useDialogs, type DialogRequest } from "../../stores/dialogs";
 import { useCollections } from "../../stores/collections";
 import { useTabs } from "../../stores/tabs";
 import { ipc, toIpcError } from "../../lib/ipc";
 import { saveTabAs } from "../../lib/collectionActions";
-import { ImportPanel } from "../import/ImportPanel";
+// The importers (Postman, OpenAPI, YAML) load only when the Import window opens.
+const ImportPanel = lazy(() => import("../import/ImportPanel"));
+import { SHORTCUTS } from "../../lib/shortcuts";
 import { tabLabel } from "../../lib/request";
 import { Button } from "./Button";
 
@@ -36,7 +38,7 @@ export function DialogHost() {
         cancel();
       }}
       onClick={(e) => e.target === ref.current && cancel()}
-      className={`m-auto ${current?.kind === "import" ? "w-[880px]" : current?.kind === "code" ? "w-[640px]" : "w-[440px]"} max-w-[90vw] rounded-md border border-line bg-surface p-0 text-fg shadow-2xl backdrop:bg-black/50`}
+      className={`m-auto ${current?.kind === "import" ? "w-[880px]" : current?.kind === "code" || current?.kind === "shortcuts" ? "w-[640px]" : "w-[440px]"} max-w-[90vw] rounded-md border border-line bg-surface p-0 text-fg shadow-2xl backdrop:bg-black/50`}
     >
       {current?.kind === "confirm" && (
         <Frame title={current.title}>
@@ -60,7 +62,12 @@ export function DialogHost() {
       {current?.kind === "save" && (
         <SaveBody key={current.tabId} tabId={current.tabId} onDone={(v) => finish(current, v)} />
       )}
-      {current?.kind === "import" && <ImportPanel onClose={() => finish(current, true)} />}
+      {current?.kind === "import" && (
+        <Suspense fallback={<p className="p-6 text-[13px] text-muted">Loading…</p>}>
+          <ImportPanel onClose={() => finish(current, true)} />
+        </Suspense>
+      )}
+      {current?.kind === "shortcuts" && <ShortcutsBody onDone={() => finish(current, true)} />}
       {current?.kind === "code" && (
         <CodeBody key={current.code} title={current.title} code={current.code} onDone={() => finish(current, true)} />
       )}
@@ -111,6 +118,37 @@ function PromptBody({
         <Button onClick={() => onDone(null)}>Cancel</Button>
         <Button type="submit" variant="primary" disabled={!value.trim()}>
           {dialog.confirmLabel}
+        </Button>
+      </Actions>
+    </Frame>
+  );
+}
+
+function ShortcutsBody({ onDone }: { onDone: () => void }) {
+  return (
+    <Frame title="Keyboard shortcuts" onSubmit={onDone}>
+      <div className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
+        {SHORTCUTS.map((g) => (
+          <section key={g.group}>
+            <h3 className="mb-1.5 text-[12px] font-semibold tracking-wide text-muted uppercase">{g.group}</h3>
+            <dl className="space-y-1">
+              {g.items.map((s) => (
+                <div key={s.keys} className="flex items-center justify-between gap-3 text-[13px]">
+                  <dt>{s.label}</dt>
+                  <dd>
+                    <kbd className="rounded border border-line bg-surface-2 px-1.5 py-0.5 font-mono text-[11.5px] whitespace-nowrap">
+                      {s.keys}
+                    </kbd>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        ))}
+      </div>
+      <Actions>
+        <Button type="submit" variant="primary" autoFocus>
+          Close
         </Button>
       </Actions>
     </Frame>

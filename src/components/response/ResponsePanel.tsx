@@ -66,7 +66,15 @@ function ErrorView({ error }: { error: IpcError }) {
       icon={<CircleAlert size={30} className={cancelled ? "" : "text-danger"} />}
       title={ERROR_TITLES[error.kind] ?? "Something went wrong"}
     >
-      <span className="select-text break-words">{cancelled ? "The request was cancelled before a response arrived." : error.message}</span>
+      <span className="select-text break-words">
+        {cancelled
+          ? "The request was cancelled before a response arrived."
+          : // The title already says what kind of error it is.
+            error.message.replace(/^invalid input:\s*/i, "")}
+      </span>
+      {/Undefined variable/.test(error.message) && (
+        <span className="mt-1.5 text-faint">Tip: hover a blue {"{{variable}}"} in the request to set its value.</span>
+      )}
     </Placeholder>
   );
 }

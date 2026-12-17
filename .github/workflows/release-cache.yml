@@ -1,0 +1,76 @@
+name: Release cache
+
+# GitHub Actions caches are scoped to a ref: a cache saved by a tag build is
+# never seen by the next tag, so every release used to compile all Rust
+# dependencies from scratch. This workflow builds the release profile on
+# main, whose caches every tag can read, so release builds reuse them.
+# The cache keys must match release.yml (shared-key and target dir).
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - src-tauri/Cargo.toml
+      - src-tauri/Cargo.lock
+      - .github/workflows/release-cache.yml
+      - .github/workflows/release.yml
+  # Caches unused for 7 days are evicted; refresh them weekly.
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-cache
+  cancel-in-progress: true
+
+jobs:
+  warm:
+    name: Warm (${{ matrix.platform }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: windows-latest
+            targets: ""
+          - platform: ubuntu-22.04
+            targets: ""
+          - platform: macos-latest
+            targets: "aarch64-apple-darwin x86_64-apple-darwin"
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install Linux dependencies
+        if: matrix.platform == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev patchelf
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+          shared-key: release
+          # Only main saves; tags restore.
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+
+      # tauri-build needs the frontend folder to exist; the app itself is not bundled here.
+      - name: Placeholder frontend
+        shell: bash
+        run: mkdir -p dist && echo '<!doctype html>' > dist/index.html
+
+      - name: Build release dependencies
+        shell: bash
+        working-directory: src-tauri
+        run: |
+          if [ -z "${{ matrix.targets }}" ]; then
+            cargo build --release --locked --features tauri/custom-protocol
+          else
+            for t in ${{ matrix.targets }}; do cargo build --release --locked --features tauri/custom-protocol --target "$t"; done
+          fi

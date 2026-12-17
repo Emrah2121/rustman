@@ -6,6 +6,7 @@ import { paramsFromUrl } from "../../lib/urlParams";
 import { parseCurl } from "../../lib/curl";
 import { draftFromSpec } from "../../lib/requestData";
 import { MethodSelect } from "./MethodSelect";
+import { VariableInput } from "../ui/VariableInput";
 
 export const URL_INPUT_ID = "request-url";
 
@@ -17,8 +18,9 @@ export function UrlBar({ request }: { request: RequestDraft }) {
     <div className="flex shrink-0 items-center gap-2 px-4 pb-2">
       <div className="flex h-10 min-w-0 flex-1 items-stretch rounded-md border border-line-strong bg-surface focus-within:border-focus">
         <MethodSelect value={request.method} onChange={(method) => update(request.id, { method })} />
-        <input
+        <VariableInput
           id={URL_INPUT_ID}
+          wrapperClassName="flex-1"
           type="text"
           value={request.url}
           onChange={(e) =>
@@ -52,7 +54,7 @@ export function UrlBar({ request }: { request: RequestDraft }) {
           placeholder="Enter URL or paste text"
           spellCheck={false}
           autoComplete="off"
-          className="min-w-0 flex-1 bg-transparent px-3 text-[14px] outline-none placeholder:text-faint"
+          className="h-full w-full bg-transparent px-3 text-[14px] outline-none placeholder:text-faint"
         />
       </div>
       {loading ? (

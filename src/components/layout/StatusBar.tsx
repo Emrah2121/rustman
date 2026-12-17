@@ -1,4 +1,5 @@
-import { Columns2, PanelLeft, Rows2 } from "lucide-react";
+import { Columns2, Keyboard, PanelLeft, Rows2 } from "lucide-react";
+import { shortcutsDialog } from "../../stores/dialogs";
 import { useLayout } from "../../stores/layout";
 
 export function StatusBar() {
@@ -23,6 +24,15 @@ export function StatusBar() {
         Local · offline-ready
       </span>
       <div className="ml-auto flex items-center gap-1">
+        <button
+          type="button"
+          onClick={() => void shortcutsDialog()}
+          title="Keyboard shortcuts (Ctrl+/)"
+          aria-label="Keyboard shortcuts"
+          className="flex h-6 w-6 items-center justify-center rounded hover:bg-surface-3 hover:text-fg"
+        >
+          <Keyboard size={15} />
+        </button>
         <button
           type="button"
           onClick={toggleLayout}

@@ -4,6 +4,7 @@ import type { KeyValue } from "../../types/request";
 import { newId } from "../../lib/id";
 import { ipc, isTauri } from "../../lib/ipc";
 import { showError } from "../../stores/dialogs";
+import { VariableInput } from "./VariableInput";
 
 interface Props {
   rows: KeyValue[];
@@ -137,7 +138,8 @@ const Row = memo(function Row({
       </td>
       <td className="border border-line p-0">
         <div className="flex items-center">
-          <input
+          <VariableInput
+            wrapperClassName="flex-1"
             className={`${cell} text-[13.5px]`}
             value={row.key}
             placeholder={keyPlaceholder}
@@ -173,7 +175,7 @@ const Row = memo(function Row({
             </span>
           </button>
         ) : (
-          <input
+          <VariableInput
             className={`${cell} text-[13.5px]`}
             value={row.value}
             placeholder={valuePlaceholder}

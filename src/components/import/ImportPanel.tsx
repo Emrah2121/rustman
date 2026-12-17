@@ -16,7 +16,7 @@ function errorText(e: unknown): string {
 }
 
 /** Import dialog body: paste, drop, or pick files / folders. */
-export function ImportPanel({ onClose }: { onClose: () => void }) {
+export default function ImportPanel({ onClose }: { onClose: () => void }) {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [over, setOver] = useState(false);

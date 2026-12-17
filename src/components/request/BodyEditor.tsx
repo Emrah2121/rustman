@@ -6,6 +6,7 @@ import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirro
 import { highlightSelectionMatches, search, searchKeymap } from "@codemirror/search";
 import { json } from "@codemirror/lang-json";
 import { editorTheme, highlightStyle } from "../codemirror/theme";
+import { variableHighlight } from "../codemirror/variables";
 
 interface Props {
   /** Identifies the document; a new value starts a fresh editor (and undo history). */
@@ -35,6 +36,7 @@ export default function BodyEditor({ docId, value, language, onChange }: Props) 
           bracketMatching(),
           language === "json" ? json() : [],
           syntaxHighlighting(highlightStyle),
+          variableHighlight,
           search({ top: true }),
           highlightSelectionMatches(),
           keymap.of([indentWithTab, ...historyKeymap, ...searchKeymap, ...defaultKeymap]),
