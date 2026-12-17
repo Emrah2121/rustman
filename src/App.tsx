@@ -28,7 +28,12 @@ export default function App() {
     void useCollections.getState().load();
     // Look for a new release shortly after startup, without interrupting.
     const timer = window.setTimeout(() => void useUpdater.getState().check(true), 4000);
-    return () => window.clearTimeout(timer);
+    // Long-running sessions still hear about new releases.
+    const interval = window.setInterval(() => void useUpdater.getState().check(true), 6 * 60 * 60 * 1000);
+    return () => {
+      window.clearTimeout(timer);
+      window.clearInterval(interval);
+    };
   }, []);
 
   return (

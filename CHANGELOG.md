@@ -6,6 +6,10 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- When a new version is found, a popup offers to update right away ("Update now" / "Later"),
+  and an orange Update button stays in the top bar. Running apps check again every 6 hours.
+
 ## [0.3.0] - 2026-12-17
 
 ### Changed

@@ -24,6 +24,8 @@ interface UpdaterState {
 
 // The Update handle holds a native resource; keep it outside React state.
 let pending: Update | null = null;
+// Versions already announced with the popup in this session ("Later" is respected).
+const announced = new Set<string>();
 
 function message(err: unknown): string {
   if (err instanceof Error) return err.message;
@@ -46,8 +48,12 @@ export const useUpdater = create<UpdaterState>()((set, get) => ({
       if (pending) void pending.close();
       pending = update;
       if (update) {
+        // Background checks pop the dialog up once per new version.
+        const popup = quiet && !announced.has(update.version);
+        announced.add(update.version);
         set({
           status: { state: "available", version: update.version, notes: update.body ?? "", date: update.date ?? null },
+          ...(popup ? { dialogOpen: true } : {}),
         });
       } else {
         set({ status: quiet ? { state: "idle" } : { state: "upToDate" } });

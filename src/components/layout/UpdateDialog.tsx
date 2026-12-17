@@ -3,6 +3,7 @@ import { Download } from "lucide-react";
 import { useUpdater } from "../../stores/updater";
 import { formatBytes } from "../../lib/format";
 import { Button } from "../ui/Button";
+import { Logo } from "./Logo";
 
 /** Top bar button, shown only when a newer version is available. */
 export function UpdateButton() {
@@ -10,9 +11,18 @@ export function UpdateButton() {
   const openDialog = useUpdater((s) => s.openDialog);
   if (status.state !== "available" && status.state !== "downloading" && status.state !== "installing") return null;
   return (
-    <Button variant="primary" className="h-7 px-2.5 text-[12px]" onClick={openDialog} title={`Rustman ${status.version} is available`}>
-      <Download size={13} /> Update
-    </Button>
+    <button
+      type="button"
+      onClick={openDialog}
+      title={`Rustman ${status.version} is available`}
+      className="relative flex h-8 items-center gap-1.5 rounded-md bg-accent px-3 text-[13px] font-semibold text-accent-fg hover:bg-accent-hover"
+    >
+      <Download size={15} /> Update
+      <span className="absolute -right-1 -top-1 flex h-2.5 w-2.5">
+        <span className="absolute h-full w-full animate-ping rounded-full bg-accent opacity-60" />
+        <span className="relative h-2.5 w-2.5 rounded-full border-2 border-surface bg-accent" />
+      </span>
+    </button>
   );
 }
 
@@ -39,15 +49,24 @@ export function UpdateDialog() {
         e.preventDefault();
         if (!busy) close();
       }}
-      className="m-auto w-[480px] max-w-[90vw] rounded-md border border-line bg-surface p-0 text-fg shadow-2xl backdrop:bg-black/50"
+      className="m-auto w-[520px] max-w-[90vw] rounded-lg border border-line bg-surface p-0 text-fg shadow-2xl backdrop:bg-black/50"
     >
-      <h2 className="border-b border-line px-4 py-3 text-[14px] font-semibold">Software update</h2>
+      <div className="flex items-center gap-3 border-b border-line px-5 py-4">
+        <Logo size={36} />
+        <div>
+          <h2 className="text-[16px] font-semibold">
+            {status.state === "available" ? "A new version of Rustman is available" : "Software update"}
+          </h2>
+          {status.state === "available" && (
+            <p className="text-[13px] text-muted">
+              Version {status.version} is ready to install. You have {__APP_VERSION__}.
+            </p>
+          )}
+        </div>
+      </div>
       <div className="space-y-3 p-4 text-[13px]">
         {status.state === "available" && (
           <>
-            <p>
-              <span className="font-semibold">Rustman {status.version}</span> is available. You have {__APP_VERSION__}.
-            </p>
             {status.notes && (
               <pre className="max-h-56 overflow-auto rounded border border-line bg-bg p-3 font-sans text-[12px] whitespace-pre-wrap text-muted select-text">
                 {status.notes}
@@ -84,9 +103,14 @@ export function UpdateDialog() {
             {status.state === "available" ? "Later" : "Close"}
           </Button>
           {status.state === "available" && (
-            <Button variant="primary" autoFocus onClick={() => void install()}>
-              <Download size={14} /> Install and restart
-            </Button>
+            <button
+              type="button"
+              autoFocus
+              onClick={() => void install()}
+              className="inline-flex h-8 items-center gap-1.5 rounded-md bg-accent px-4 text-[13px] font-semibold text-accent-fg hover:bg-accent-hover"
+            >
+              <Download size={15} /> Update now
+            </button>
           )}
           {status.state === "error" && (
             <Button variant="primary" onClick={() => void check()}>
