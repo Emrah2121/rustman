@@ -6,6 +6,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-18
+
 ### Added
 - Collection export: right-click a collection (or use its ⋯ menu) and choose Export to save it as a
   Postman Collection v2.1 file, with folders, params (disabled ones too), headers, bodies and
