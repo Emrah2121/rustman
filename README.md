@@ -193,8 +193,8 @@ downloads the installer, verifies its signature against the public key built int
 it and restarts. You can also use **Settings → About → Check for updates**. Updates only apply to
 installed copies (the `.msi` / `-setup.exe` installers), not to binaries built locally.
 
-Maintainers publish a release by pushing a version tag (`git tag v0.3.0 && git push origin v0.3.0`)
-after bumping the version in `package.json`, `src-tauri/Cargo.toml` and `src-tauri/tauri.conf.json`.
+Maintainers publish a release with `npm run bump -- 0.8.0` (sets the version in every file and
+dates the changelog), a commit, and a version tag (`git tag v0.8.0 && git push origin v0.8.0`).
 The release workflow needs the `TAURI_SIGNING_PRIVATE_KEY` repository secret.
 
 ## Roadmap
