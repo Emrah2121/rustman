@@ -5,6 +5,8 @@ import { newId } from "../../lib/id";
 import { ipc, isTauri } from "../../lib/ipc";
 import { showError } from "../../stores/dialogs";
 import { VariableInput } from "./VariableInput";
+import { SuggestInput } from "./SuggestInput";
+import { hasValueSuggestions, headerNameSuggestions, headerValueSuggestions } from "../../lib/headerSuggestions";
 
 interface Props {
   rows: KeyValue[];
@@ -13,6 +15,8 @@ interface Props {
   valuePlaceholder?: string;
   /** Lets rows switch between text and file values (multipart form-data). */
   allowFiles?: boolean;
+  /** Suggests common header names for keys, and their usual values. */
+  headerSuggestions?: boolean;
 }
 
 /** Last path component, for showing a picked file. */
@@ -44,6 +48,7 @@ export function KeyValueTable({
   keyPlaceholder = "Key",
   valuePlaceholder = "Value",
   allowFiles = false,
+  headerSuggestions = false,
 }: Props) {
   // The blank row is keyed with the id its real row will get. When the user
   // types into it, the new row takes over the same DOM element, so focus and
@@ -91,6 +96,7 @@ export function KeyValueTable({
             keyPlaceholder={keyPlaceholder}
             valuePlaceholder={valuePlaceholder}
             allowFiles={allowFiles}
+            headerSuggestions={headerSuggestions}
           />
         ))}
       </tbody>
@@ -106,6 +112,7 @@ interface RowProps {
   keyPlaceholder: string;
   valuePlaceholder: string;
   allowFiles: boolean;
+  headerSuggestions: boolean;
 }
 
 const Row = memo(function Row({
@@ -116,6 +123,7 @@ const Row = memo(function Row({
   keyPlaceholder,
   valuePlaceholder,
   allowFiles,
+  headerSuggestions,
 }: RowProps) {
   const isFile = allowFiles && row.type === "file";
   const pick = async () => {
@@ -138,14 +146,26 @@ const Row = memo(function Row({
       </td>
       <td className="border border-line p-0">
         <div className="flex items-center">
-          <VariableInput
-            wrapperClassName="flex-1"
-            className={`${cell} text-[13.5px]`}
-            value={row.key}
-            placeholder={keyPlaceholder}
-            spellCheck={false}
-            onChange={(e) => onUpdate(row.id, { key: e.target.value })}
-          />
+          {headerSuggestions ? (
+            <SuggestInput
+              wrapperClassName="flex-1"
+              className={`${cell} text-[13.5px]`}
+              value={row.key}
+              placeholder={keyPlaceholder}
+              spellCheck={false}
+              onValueChange={(key) => onUpdate(row.id, { key })}
+              suggest={headerNameSuggestions}
+            />
+          ) : (
+            <VariableInput
+              wrapperClassName="flex-1"
+              className={`${cell} text-[13.5px]`}
+              value={row.key}
+              placeholder={keyPlaceholder}
+              spellCheck={false}
+              onChange={(e) => onUpdate(row.id, { key: e.target.value })}
+            />
+          )}
           {allowFiles && !ghost && (
             <select
               aria-label="Value type"
@@ -174,6 +194,16 @@ const Row = memo(function Row({
               {row.value ? fileName(row.value) : "Select file"}
             </span>
           </button>
+        ) : headerSuggestions ? (
+          <SuggestInput
+            className={`${cell} text-[13.5px]`}
+            value={row.value}
+            placeholder={valuePlaceholder}
+            spellCheck={false}
+            onValueChange={(value) => onUpdate(row.id, { value })}
+            suggest={(q) => headerValueSuggestions(row.key, q)}
+            showArrow={hasValueSuggestions(row.key)}
+          />
         ) : (
           <VariableInput
             className={`${cell} text-[13.5px]`}

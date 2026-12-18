@@ -10,6 +10,9 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - Command palette (Ctrl+Shift+P or Ctrl+P, or the ⌘ button in the top bar): fuzzy search over
   every command with its shortcut, environments (the active one is marked), other open tabs and
   saved requests by name or folder path.
+- Header suggestions: the Headers table offers common header names as you type a key, and
+  typical values for known headers (Content-Type, Accept, Authorization, Cache-Control…) in a
+  dropdown under the value. Free text still works everywhere.
 
 ## [0.6.0] - 2026-12-17
 

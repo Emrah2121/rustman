@@ -62,7 +62,7 @@ Performance claims will only be published together with reproducible benchmarks.
 | Desktop shell, resizable layout, request tabs | ✅ Available |
 | Dark and light themes | ✅ Available |
 | HTTP engine in Rust: GET, POST, PUT, PATCH, DELETE, HEAD, OPTIONS | ✅ Available |
-| Headers, query params (synced with the URL), JSON / text / urlencoded / form-data / binary bodies | ✅ Available |
+| Headers (with name and value suggestions), query params (synced with the URL), JSON / text / urlencoded / form-data / binary bodies | ✅ Available |
 | Authorization: Basic, Bearer token, API key (header or query) | ✅ Available |
 | Response viewer: status, time, size, pretty/raw JSON, HTML/XML highlighting, search, headers, cookies, copy | ✅ Available |
 | Timeouts, redirects, TLS verification (rustls + OS certificate store), request cancellation | ✅ Available |

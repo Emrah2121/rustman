@@ -45,7 +45,12 @@ export function RequestEditor() {
         {section === "auth" && <AuthPanel auth={request.auth} onChange={(auth) => update(request.id, { auth })} />}
         {section === "headers" && (
           <div className="px-4 py-2">
-            <KeyValueTable rows={request.headers} onChange={(headers) => update(request.id, { headers })} keyPlaceholder="Key" />
+            <KeyValueTable
+              rows={request.headers}
+              onChange={(headers) => update(request.id, { headers })}
+              keyPlaceholder="Key"
+              headerSuggestions
+            />
           </div>
         )}
         {section === "body" && (

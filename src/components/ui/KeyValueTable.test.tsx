@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { KeyValueTable } from "./KeyValueTable";
@@ -52,5 +53,26 @@ describe("KeyValueTable typing", () => {
     expect(latest.map((r) => r.key)).toEqual(["page"]);
     // A fresh blank row is shown below.
     expect(screen.getAllByPlaceholderText("Key")).toHaveLength(2);
+  });
+});
+
+describe("KeyValueTable header suggestions", () => {
+  it("suggests header names, then values for the chosen header", () => {
+    let latest: KeyValue[] = [];
+    function Stateful() {
+      const [rows, setRows] = useState<KeyValue[]>([]);
+      latest = rows;
+      return <KeyValueTable rows={rows} onChange={setRows} headerSuggestions />;
+    }
+    render(<Stateful />);
+    const key = screen.getAllByPlaceholderText("Key")[0];
+    fireEvent.focus(key);
+    fireEvent.change(key, { target: { value: "cont" } });
+    fireEvent.click(screen.getByRole("option", { name: "Content-Type" }));
+    expect(latest[0].key).toBe("Content-Type");
+
+    fireEvent.focus(screen.getAllByPlaceholderText("Value")[0]);
+    fireEvent.click(screen.getByRole("option", { name: "application/json" }));
+    expect(latest[0]).toMatchObject({ key: "Content-Type", value: "application/json" });
   });
 });
