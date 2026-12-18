@@ -34,7 +34,7 @@
 - **Familiar workflow.** Tabs, collections, environments and a request/response layout that existing
   API-client users will recognise.
 - **Bring your work with you.** Import cURL commands, Postman collections and environments, and
-  OpenAPI / Swagger specs.
+  OpenAPI / Swagger specs, and export collections back out as Postman v2.1 files.
 - **Secrets stay secret.** Passwords, tokens and secret variables go to the OS credential store,
   never to the database or history.
 
@@ -77,6 +77,7 @@ Performance claims will only be published together with reproducible benchmarks.
 | Keyboard shortcuts (Ctrl+/ lists them) and a command palette (Ctrl+Shift+P) | ✅ Available |
 | Secrets (auth passwords, tokens, secret variables) kept in the OS credential store | ✅ Available |
 | Import: cURL, Postman Collection v2.0/v2.1 and environments, OpenAPI 3 / Swagger 2 (JSON, YAML); paste, drop or pick files/folders | ✅ Available |
+| Export a collection as a Postman Collection v2.1 file (secrets left blank unless you choose otherwise) | ✅ Available |
 | cURL export ("Code") | ✅ Available |
 
 ## Technology

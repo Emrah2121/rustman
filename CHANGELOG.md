@@ -7,6 +7,10 @@ and the project uses [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- Collection export: right-click a collection (or use its ⋯ menu) and choose Export to save it as a
+  Postman Collection v2.1 file, with folders, params (disabled ones too), headers, bodies and
+  authorization. Passwords, tokens and API keys are written blank unless you choose to include
+  them. Rustman, Postman and most API clients can import the file.
 - Command palette (Ctrl+Shift+P or Ctrl+P, or the ⌘ button in the top bar): fuzzy search over
   every command with its shortcut, environments (the active one is marked), other open tabs and
   saved requests by name or folder path.

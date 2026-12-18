@@ -137,6 +137,7 @@ function CollectionNode({ tree, forceOpen }: { tree: CollectionTree; forceOpen: 
     { label: "Add request", onSelect: () => void actions.newRequestIn(tree.id, null) },
     { label: "Add folder", onSelect: () => void actions.newFolder(tree.id, null) },
     { label: "Rename", onSelect: () => void actions.renameCollection(tree) },
+    { label: "Export", onSelect: () => void actions.exportCollection(tree) },
     { label: "Delete", danger: true, onSelect: () => void actions.deleteCollection(tree) },
   ];
 

@@ -58,6 +58,9 @@ export const ipc = {
   /** Asks where to save a response body; resolves to the path, or null when cancelled. */
   saveResponse: (responseId: string, fileName: string) =>
     invoke<string | null>("save_response", { responseId, fileName }),
+  /** Asks where to save a text file (e.g. an exported collection); resolves to the path, or null when cancelled. */
+  saveTextFile: (fileName: string, contents: string) =>
+    invoke<string | null>("save_text_file", { fileName, contents }),
 
   listEnvironments: () => invoke<Environment[]>("list_environments"),
   createEnvironment: (name: string, variables: Variable[] = []) =>

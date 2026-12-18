@@ -50,6 +50,8 @@ export function confirmDialog(opts: {
   title: string;
   message: string;
   confirmLabel?: string;
+  /** null hides the cancel button (a notice). */
+  cancelLabel?: string | null;
   danger?: boolean;
 }): Promise<boolean> {
   return new Promise((resolve) =>

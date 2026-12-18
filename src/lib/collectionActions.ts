@@ -10,7 +10,8 @@ import { useCollections } from "../stores/collections";
 import { useSaving } from "../stores/saving";
 import type { RequestDraft } from "../types/request";
 import { confirmDialog, promptDialog, saveDialog, showError } from "../stores/dialogs";
-import type { CollectionTree, Folder, RequestSummary } from "../types/collections";
+import type { CollectionTree, Folder, RequestSummary, SavedRequest } from "../types/collections";
+import { exportFileName, hasSecrets, toPostmanCollection } from "./exporters/postman";
 
 async function run<T>(title: string, action: () => Promise<T>): Promise<T | undefined> {
   try {
@@ -135,6 +136,41 @@ export async function renameCollection(c: CollectionTree) {
   if (!name || name === c.name) return;
   await run("Could not rename the collection", () => ipc.renameCollection(c.id, name));
   await reload();
+}
+
+/**
+ * Saves a collection as a Postman Collection v2.1 file. Auth secrets are
+ * left blank unless the user chooses to include them.
+ */
+export async function exportCollection(c: CollectionTree) {
+  const requests = await run("Could not read the collection", async () => {
+    const out: SavedRequest[] = [];
+    // A few at a time: each read may touch the OS credential store.
+    for (let i = 0; i < c.requests.length; i += 8) {
+      out.push(...(await Promise.all(c.requests.slice(i, i + 8).map((r) => ipc.getRequest(r.id)))));
+    }
+    return out;
+  });
+  if (!requests) return;
+  const includeSecrets =
+    hasSecrets(requests) &&
+    (await confirmDialog({
+      title: "Include passwords and tokens?",
+      message:
+        "Some requests in this collection have passwords, tokens or API keys. Anyone with the exported file can read them. " +
+        "Leave them blank unless you are sure.",
+      confirmLabel: "Include them",
+      cancelLabel: "Leave them blank",
+    }));
+  const json = JSON.stringify(toPostmanCollection(c, requests, { includeSecrets }), null, 2);
+  const path = await run("Could not export the collection", () => ipc.saveTextFile(exportFileName(c.name), json));
+  if (path) {
+    await confirmDialog({
+      title: "Collection exported",
+      message: `"${c.name}" (${requests.length} request${requests.length === 1 ? "" : "s"}) was saved as a Postman Collection v2.1 file:\n${path}`,
+      cancelLabel: null,
+    });
+  }
 }
 
 export async function deleteCollection(c: CollectionTree) {

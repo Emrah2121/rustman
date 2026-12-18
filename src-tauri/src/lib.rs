@@ -52,6 +52,7 @@ pub fn run() {
             commands::http::cancel_request,
             commands::http::pick_file,
             commands::http::save_response,
+            commands::http::save_text_file,
             commands::environments::list_environments,
             commands::environments::create_environment,
             commands::environments::update_environment,

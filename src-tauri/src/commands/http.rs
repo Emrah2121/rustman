@@ -196,6 +196,40 @@ pub async fn save_response<R: Runtime>(
     Ok(Some(path.to_string_lossy().into_owned()))
 }
 
+/// Largest text the page may ask to save (an exported collection).
+const MAX_EXPORT_BYTES: usize = 100 * 1024 * 1024;
+
+/// Asks where to save a text file the app produced (an exported collection)
+/// and writes it there. As with responses, the path comes from the system
+/// dialog, never from the page. Returns the saved path, or `None` if the
+/// dialog was cancelled.
+#[tauri::command]
+pub async fn save_text_file<R: Runtime>(
+    app: AppHandle<R>,
+    file_name: String,
+    contents: String,
+) -> AppResult<Option<String>> {
+    use tauri_plugin_dialog::DialogExt;
+    if contents.len() > MAX_EXPORT_BYTES {
+        return Err(AppError::InvalidInput(
+            "The file is too large to save.".into(),
+        ));
+    }
+    let (tx, rx) = oneshot::channel();
+    app.dialog()
+        .file()
+        .set_file_name(sanitize_file_name(&file_name))
+        .add_filter("JSON", &["json"])
+        .save_file(move |path| {
+            let _ = tx.send(path);
+        });
+    let Some(path) = rx.await.ok().flatten().and_then(|p| p.into_path().ok()) else {
+        return Ok(None);
+    };
+    tokio::fs::write(&path, contents).await?;
+    Ok(Some(path.to_string_lossy().into_owned()))
+}
+
 /// Keeps a suggested file name to safe characters.
 fn sanitize_file_name(name: &str) -> String {
     let cleaned: String = name
