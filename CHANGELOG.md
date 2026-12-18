@@ -14,6 +14,9 @@ and the project uses [Semantic Versioning](https://semver.org/).
   typical values for known headers (Content-Type, Accept, Authorization, Cache-Control…) in a
   dropdown under the value. Free text still works everywhere.
 
+### Changed
+- Form-data: every row, including the blank one, has a "Text ▾ / File" switch in the key cell.
+
 ## [0.6.0] - 2026-12-17
 
 ### Added

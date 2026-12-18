@@ -76,3 +76,14 @@ describe("KeyValueTable header suggestions", () => {
     expect(latest[0]).toMatchObject({ key: "Content-Type", value: "application/json" });
   });
 });
+
+describe("KeyValueTable form-data", () => {
+  it("lets the blank row switch to a file row", () => {
+    const onChange = vi.fn();
+    render(<KeyValueTable rows={[]} onChange={onChange} allowFiles />);
+    fireEvent.change(screen.getByLabelText("Value type"), { target: { value: "file" } });
+    const rows: KeyValue[] = onChange.mock.calls[0][0];
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ key: "", value: "", type: "file", enabled: true });
+  });
+});

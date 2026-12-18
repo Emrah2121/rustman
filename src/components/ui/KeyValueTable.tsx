@@ -1,5 +1,5 @@
 import { memo, useCallback, useState } from "react";
-import { FileUp, Trash2 } from "lucide-react";
+import { ChevronDown, FileUp, Trash2 } from "lucide-react";
 import type { KeyValue } from "../../types/request";
 import { newId } from "../../lib/id";
 import { ipc, isTauri } from "../../lib/ipc";
@@ -166,18 +166,21 @@ const Row = memo(function Row({
               onChange={(e) => onUpdate(row.id, { key: e.target.value })}
             />
           )}
-          {allowFiles && !ghost && (
-            <select
-              aria-label="Value type"
-              value={isFile ? "file" : "text"}
-              onChange={(e) =>
-                onUpdate(row.id, e.target.value === "file" ? { type: "file", value: "" } : { type: "text", value: "" })
-              }
-              className="mr-1 h-6 shrink-0 cursor-pointer rounded bg-transparent px-1 text-[12px] text-muted outline-none hover:bg-surface-3"
-            >
-              <option value="text">Text</option>
-              <option value="file">File</option>
-            </select>
+          {allowFiles && (
+            <span className="relative mr-1 shrink-0">
+              <select
+                aria-label="Value type"
+                value={isFile ? "file" : "text"}
+                onChange={(e) =>
+                  onUpdate(row.id, e.target.value === "file" ? { type: "file", value: "" } : { type: "text", value: "" })
+                }
+                className="h-7 w-[62px] cursor-pointer appearance-none rounded bg-transparent pl-2 pr-5 text-[12.5px] text-muted outline-none hover:bg-surface-3 focus-visible:bg-surface-3"
+              >
+                <option value="text">Text</option>
+                <option value="file">File</option>
+              </select>
+              <ChevronDown size={13} className="pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 text-faint" />
+            </span>
           )}
         </div>
       </td>
