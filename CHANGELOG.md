@@ -6,6 +6,11 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- macOS releases come as two installers, `Rustman_<version>_aarch64.dmg` (Apple Silicon) and
+  `Rustman_<version>_x64.dmg` (Intel), built side by side instead of one universal build, which
+  shortens releases. Installed copies keep updating as before.
+
 ## [0.7.0] - 2026-12-18
 
 ### Added

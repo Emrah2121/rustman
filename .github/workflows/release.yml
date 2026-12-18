@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   release:
-    name: Release (${{ matrix.platform }})
+    name: Release (${{ matrix.target || matrix.platform }})
     strategy:
       fail-fast: false
       matrix:
@@ -25,8 +25,14 @@ jobs:
             args: ""
           - platform: ubuntu-22.04
             args: ""
+          # Two Mac builds side by side instead of one universal build, which
+          # compiled the app twice in a row and made macOS the slowest job.
           - platform: macos-latest
-            args: "--target universal-apple-darwin"
+            target: aarch64-apple-darwin
+            args: "--target aarch64-apple-darwin"
+          - platform: macos-latest
+            target: x86_64-apple-darwin
+            args: "--target x86_64-apple-darwin"
     runs-on: ${{ matrix.platform }}
     steps:
       - uses: actions/checkout@v5
@@ -44,7 +50,7 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+          targets: ${{ matrix.target || '' }}
 
       - uses: swatinem/rust-cache@v2
         with:

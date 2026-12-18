@@ -101,7 +101,8 @@ Get the latest version from the [Releases](https://github.com/Emrah2121/rustman/
 | OS | File |
 | --- | --- |
 | Windows 10/11 | `Rustman_<version>_x64-setup.exe` (recommended) or `Rustman_<version>_x64_en-US.msi` |
-| macOS (Apple Silicon and Intel) | `Rustman_<version>_universal.dmg` |
+| macOS, Apple Silicon (M1 and later) | `Rustman_<version>_aarch64.dmg` |
+| macOS, Intel | `Rustman_<version>_x64.dmg` |
 | Linux | `.AppImage`, `.deb` or `.rpm` |
 
 Installed copies update themselves: when a new version is released, Rustman shows an **Update**
