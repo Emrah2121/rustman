@@ -13,9 +13,37 @@ export const editorTheme = EditorView.theme({
   ".cm-content": { caretColor: "var(--text)" },
   ".cm-cursor": { borderLeftColor: "var(--text)" },
   ".cm-gutters": { backgroundColor: "var(--bg)", color: "var(--text-faint)", border: "none" },
-  ".cm-lineNumbers .cm-gutterElement": { padding: "0 12px 0 16px" },
   ".cm-activeLine, .cm-activeLineGutter": { backgroundColor: "transparent" },
-  ".cm-foldGutter span": { color: "var(--text-faint)" },
+  ".cm-lineNumbers .cm-gutterElement": { padding: "0 6px 0 16px", minWidth: "40px" },
+  ".cm-foldGutter .cm-gutterElement": {
+    width: "22px",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingRight: "4px",
+  },
+  ".cm-fold-marker": {
+    display: "inline-flex",
+    alignItems: "center",
+    justifyContent: "center",
+    width: "18px",
+    height: "18px",
+    borderRadius: "4px",
+    color: "var(--text-faint)",
+    cursor: "pointer",
+    transition: "transform 120ms ease, color 120ms ease",
+  },
+  ".cm-fold-marker:hover": { color: "var(--text)", backgroundColor: "var(--surface-2)" },
+  ".cm-fold-marker.is-closed": { transform: "rotate(-90deg)", color: "var(--text-muted)" },
+  ".cm-foldPlaceholder": {
+    margin: "0 3px",
+    padding: "0 5px",
+    border: "1px solid var(--border)",
+    borderRadius: "4px",
+    backgroundColor: "var(--surface-2)",
+    color: "var(--text-muted)",
+    cursor: "pointer",
+  },
   ".cm-placeholder": { color: "var(--text-faint)" },
   "&.cm-focused .cm-selectionBackground, .cm-selectionBackground, ::selection": {
     backgroundColor: "color-mix(in srgb, var(--focus) 25%, transparent) !important",
@@ -52,3 +80,13 @@ export const highlightStyle = HighlightStyle.define([
   { tag: [t.punctuation, t.separator, t.bracket, t.angleBracket], color: "var(--syn-punct)" },
   { tag: [t.comment, t.meta, t.processingInstruction, t.documentMeta], color: "var(--text-faint)" },
 ]);
+
+/** A chevron for the fold gutter: points down when open, right when folded. */
+export function foldMarker(open: boolean): HTMLElement {
+  const el = document.createElement("span");
+  el.className = open ? "cm-fold-marker" : "cm-fold-marker is-closed";
+  el.title = open ? "Fold" : "Unfold";
+  el.innerHTML =
+    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+  return el;
+}

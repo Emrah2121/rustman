@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { EditorState, type Extension } from "@codemirror/state";
 import { EditorView, keymap, lineNumbers } from "@codemirror/view";
 import { codeFolding, foldGutter, syntaxHighlighting } from "@codemirror/language";
-import { editorTheme, highlightStyle } from "../codemirror/theme";
+import { editorTheme, highlightStyle, foldMarker } from "../codemirror/theme";
 import { highlightSelectionMatches, search, searchKeymap } from "@codemirror/search";
 import { defaultKeymap } from "@codemirror/commands";
 import { json } from "@codemirror/lang-json";
@@ -51,7 +51,7 @@ export default function CodeView({ text, language, wrap = false }: Props) {
           EditorView.editable.of(false),
           EditorView.contentAttributes.of({ tabindex: "0", "aria-label": "Response body" }),
           lineNumbers(),
-          highlightable ? [codeFolding(), foldGutter(), languageExtension(language)] : [],
+          highlightable ? [codeFolding(), foldGutter({ markerDOM: foldMarker }), languageExtension(language)] : [],
           syntaxHighlighting(highlightStyle),
           search({ top: true }),
           highlightSelectionMatches(),

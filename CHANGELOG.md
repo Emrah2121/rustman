@@ -16,6 +16,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ### Changed
 - Form-data: every row, including the blank one, has a "Text ▾ / File" switch in the key cell.
+- Response viewer: the fold arrows are drawn as even, centred chevrons in a wider gutter (they
+  turn when a block is folded), and folded blocks show a clearer `…` placeholder.
 
 ## [0.6.0] - 2026-12-17
 
