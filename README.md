@@ -3,7 +3,7 @@
 </p>
 
 <h1 align="center">Rustman</h1>
-[![Architecture diagram of emrah2121/rustman](https://gitdiagram.com/emrah2121/rustman/diagram.png)](https://gitdiagram.com/emrah2121/rustman?utm_source=readme&utm_medium=picture)
+[![Architecture diagram](https://gitdiagram.com/diagram-badge.svg)](https://gitdiagram.com/emrah2121/rustman?utm_source=readme&utm_medium=badge)
 <p align="center">
   An open-source, offline-first desktop API client built with Rust, Tauri and React.
 </p>
